@@ -18,6 +18,26 @@ export default function ExploreHub({ open, onClose, members, projects, circles, 
   const [circleDescription, setCircleDescription] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [reportingMember, setReportingMember] = useState<string | null>(null);
+  const [reportReason, setReportReason] = useState("spam");
+  const [safetyNotice, setSafetyNotice] = useState("");
+
+  async function blockMember(member: Member) {
+    if (!signedIn) { onRequireAuth(); return; }
+    if (!window.confirm("Block @" + member.username + "? They will no longer appear in your feed or discovery, and follows between you will be removed.")) return;
+    const response = await fetch("/api/users/" + encodeURIComponent(member.id) + "/block", { method: "POST" });
+    const data = await response.json();
+    if (!response.ok) { setSafetyNotice(data.error || "Unable to block member."); return; }
+    setSafetyNotice("Member blocked. Refresh Explore to update the list.");
+  }
+
+  async function reportMember(member: Member) {
+    if (!signedIn) { onRequireAuth(); return; }
+    const response = await fetch("/api/safety/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ targetType: "user", targetId: member.id, reason: reportReason }) });
+    const data = await response.json();
+    if (!response.ok) { setSafetyNotice(data.error || "Unable to submit report."); return; }
+    setSafetyNotice("Report submitted for review."); setReportingMember(null);
+  }
   const filteredMembers = useMemo(() => members.filter(m => (m.name + " " + m.username + " " + (m.headline || "") + " " + (m.college || "")).toLowerCase().includes(query.toLowerCase())), [members, query]);
   const filteredProjects = useMemo(() => projects.filter(p => (p.title + " " + p.summary + " " + p.category + " " + p.owner_name).toLowerCase().includes(query.toLowerCase())), [projects, query]);
   const filteredCircles = useMemo(() => circles.filter(c => (c.name + " " + (c.description || "") + " " + c.creator_name).toLowerCase().includes(query.toLowerCase())), [circles, query]);
@@ -44,7 +64,7 @@ export default function ExploreHub({ open, onClose, members, projects, circles, 
         <button className={tab === "projects" ? "selected" : ""} onClick={() => setTab("projects")}><Sparkles size={16}/> Projects <span>{projects.length}</span></button>
         <button className={tab === "circles" ? "selected" : ""} onClick={() => setTab("circles")}><Compass size={16}/> Circles <span>{circles.length}</span></button>
       </nav>
-      {tab === "people" && <div className="explore-grid people-explore">{filteredMembers.map((member, i) => <article className="explore-person" key={member.id}><div className={"explore-person-avatar tone-" + (i % 4)}>{member.name.slice(0, 2).toUpperCase()}</div><div className="explore-person-info"><strong>{member.name}</strong><span>@{member.username}</span><p>{member.headline || member.college || "SOCIALX member"}</p><small>{member.followers} followers</small></div><div className="explore-card-actions"><button onClick={() => onMessage(member)} aria-label={"Message " + member.name}><MessageCircle size={15}/></button><button className={member.is_following ? "following" : ""} onClick={() => onFollow(member)}>{member.is_following ? "Following" : "Follow"}</button></div></article>)}</div>}
+      {safetyNotice && <p className="explore-safety-notice" role="status">{safetyNotice}</p>}{tab === "people" && <div className="explore-grid people-explore">{filteredMembers.map((member, i) => <article className="explore-person" key={member.id}><div className={"explore-person-avatar tone-" + (i % 4)}>{member.name.slice(0, 2).toUpperCase()}</div><div className="explore-person-info"><strong>{member.name}</strong><span>@{member.username}</span><p>{member.headline || member.college || "SOCIALX member"}</p><small>{member.followers} followers</small></div><div className="explore-card-actions"><button onClick={() => onMessage(member)} aria-label={"Message " + member.name}><MessageCircle size={15}/></button><button className={member.is_following ? "following" : ""} onClick={() => onFollow(member)}>{member.is_following ? "Following" : "Follow"}</button><button className="safety-action" onClick={() => setReportingMember(reportingMember === member.id ? null : member.id)}>Report</button><button className="safety-action" onClick={() => blockMember(member)}>Block</button></div>{reportingMember === member.id && <div className="explore-report-form"><select value={reportReason} onChange={e => setReportReason(e.target.value)}><option value="spam">Spam</option><option value="harassment">Harassment</option><option value="hate_or_abuse">Hate or abuse</option><option value="impersonation">Impersonation</option><option value="scam_or_fraud">Scam or fraud</option><option value="other">Other</option></select><button onClick={() => reportMember(member)}>Submit report</button></div>}</article>)}</div>}
       {tab === "projects" && <div className="explore-grid project-explore">{filteredProjects.map(project => <article className="explore-project" key={project.id}><span className="explore-project-tag">{project.category} · {project.update_count} updates</span><h3>{project.title}</h3><p>{project.summary}</p><div className="explore-project-footer"><span>By {project.owner_name}{project.looking_for ? " · Looking for " + project.looking_for : ""}</span><button onClick={() => onProject(project)}>View project <ArrowUpRight size={14}/></button></div></article>)}</div>}
       {tab === "circles" && <><div className="explore-section-head"><p>Small communities around shared interests.</p><button onClick={() => signedIn ? setCreating(v => !v) : onRequireAuth()}><Plus size={15}/> Create Circle</button></div>{creating && <div className="circle-create-card"><input placeholder="Circle name" maxLength={60} value={circleName} onChange={e => setCircleName(e.target.value)}/><textarea placeholder="What brings this Circle together?" maxLength={400} value={circleDescription} onChange={e => setCircleDescription(e.target.value)}/><button disabled={saving || circleName.trim().length < 3} onClick={createCircle}>{saving ? "Creating…" : "Create Circle"}</button></div>}{error && <p className="explore-error">{error}</p>}<div className="explore-grid circle-explore">{filteredCircles.map((circle, i) => <article className={"explore-circle circle-tone-" + (i % 3)} key={circle.id}><div className="circle-emblem">{circle.name.slice(0, 1).toUpperCase()}</div><div><h3>{circle.name}</h3><p>{circle.description || "A SOCIALX community for shared interests."}</p><small>{circle.member_count} members · Started by {circle.creator_name}</small></div><button onClick={() => onJoin(circle)}>{circle.is_member ? "Joined" : "Join Circle"}</button></article>)}</div></>}
       {((tab === "people" && !filteredMembers.length) || (tab === "projects" && !filteredProjects.length) || (tab === "circles" && !filteredCircles.length)) && <div className="explore-empty"><Compass size={25}/><strong>No matches yet</strong><span>Try another search or check back as the community grows.</span></div>}
