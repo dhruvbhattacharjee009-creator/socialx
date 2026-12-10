@@ -35,6 +35,8 @@ export async function POST(request: Request) {
     const found = await sql`SELECT id FROM users WHERE id = ANY(${targetIds}::text[])`;
     if (found.length !== targetIds.length) return NextResponse.json({ error: "One or more members could not be found." }, { status: 404 });
     if (type === "direct") {
+      const blocked = await sql`SELECT 1 FROM user_blocks WHERE (blocker_id=${user.id} AND blocked_id=${targetIds[0]}) OR (blocker_id=${targetIds[0]} AND blocked_id=${user.id}) LIMIT 1`;
+      if (blocked.length) return NextResponse.json({ error: "You cannot message this member." }, { status: 403 });
       const existing = await sql`
         SELECT c.id FROM conversations c
         JOIN conversation_members a ON a.conversation_id=c.id AND a.user_id=${user.id}
