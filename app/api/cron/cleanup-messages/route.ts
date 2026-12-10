@@ -7,6 +7,7 @@ export async function GET(request: Request) {
   try {
     const sql = neon(process.env.DATABASE_URL!);
     const result = await sql`DELETE FROM messages WHERE expires_at <= now() RETURNING id`;
-    return NextResponse.json({ deleted: result.length });
+    const expiredMoments = await sql`DELETE FROM moments WHERE expires_at <= now() RETURNING id`;
+    return NextResponse.json({ deletedMessages: result.length, deletedMoments: expiredMoments.length });
   } catch { return NextResponse.json({ error: "Cleanup failed." }, { status: 500 }); }
 }
