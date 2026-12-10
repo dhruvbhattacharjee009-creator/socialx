@@ -37,3 +37,8 @@
 .comment-compose button{border:0;border-radius:7px;background:var(--lime);color:#17200c;padding:0 12px;font-size:9px;font-weight:700}
 .comment-compose button:disabled{opacity:.4}
 .replying-to{display:flex;justify-content:space-between;align-items:center;margin-top:9px;color:#aab49e;font-size:8px}
+
+.profile-bio{display:block;width:100%;min-height:90px;resize:vertical;margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#121410;color:var(--text);font-size:11px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.profile-discover{display:flex;align-items:center;gap:8px;color:#aeb7a3;font-size:9px;margin:10px 0}
+.profile-discover input{accent-color:var(--lime)}
