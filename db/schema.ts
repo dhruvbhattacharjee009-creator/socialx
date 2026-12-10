@@ -164,6 +164,26 @@ export const notifications = pgTable("notifications", {
 ]);
 
 
+export const userBlocks = pgTable("user_blocks", {
+  blockerId: text("blocker_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  blockedId: text("blocked_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.blockerId, table.blockedId] }),
+  index("user_blocks_blocked_idx").on(table.blockedId),
+]);
+
+export const contentReports = pgTable("content_reports", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  reporterId: text("reporter_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  targetType: varchar("target_type", { length: 20 }).notNull(),
+  targetId: text("target_id").notNull(),
+  reason: varchar("reason", { length: 80 }).notNull(),
+  details: varchar("details", { length: 1000 }),
+  status: varchar("status", { length: 20 }).notNull().default("open"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [index("content_reports_status_created_idx").on(table.status, table.createdAt)]);
+
 export const moments = pgTable("moments", {
   id: uuid("id").defaultRandom().primaryKey(),
   authorId: text("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
