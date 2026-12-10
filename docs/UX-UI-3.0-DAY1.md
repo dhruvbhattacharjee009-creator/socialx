@@ -1,0 +1,116 @@
+# SOCIALX UI 3.0 — Day 1 UX Audit & Design System
+
+Status: Day 1 started  
+Scope: Audit and design foundation only. Existing product behavior and backend APIs must be preserved.
+
+## Product objective
+
+Make SOCIALX understandable and comfortable on a small Android screen within the first minute. The product should feel like a social app first, while retaining its distinctive Build in Public, student communities, projects, and collaboration identity.
+
+## Repository baseline inspected
+
+- `app/page.tsx` is the main client-side application surface and owns many product states and flows.
+- `app/globals.css` is a large global stylesheet with existing charcoal, lime, and teal tokens.
+- Explore is already separated into `app/components/ExploreHub.tsx`.
+- Profile experience is already separated into `app/components/ProfileExperience.tsx`.
+- Messaging, composer, settings and several other surfaces are currently rendered from the main page.
+- The project uses Next.js, React, TypeScript, lucide-react and the existing Neon-backed APIs.
+
+## Day 1 UX audit
+
+| Surface | Current observation | UX 3.0 direction |
+|---|---|---|
+| Global navigation | Desktop sidebar and mobile bottom navigation expose different routes/actions; the mobile Explore action currently opens Circles. | Define one route/action map and make labels and destinations consistent. |
+| Home/feed | Multiple actions and feature entry points compete for attention. | Prioritize Stories/Moments, feed content and one clear create entry point. |
+| Create | Post, Moment and Project creation are separate flows. | Use one create hub with three clear choices, then focused short flows. |
+| Explore | Dedicated component with People, Projects and Circles tabs; search and creation controls share the same surface. | Keep the three discovery categories, simplify the hierarchy and make results more visual. |
+| DMs | Inbox and conversation are shown in a two-panel modal; mobile needs a clear list-to-chat transition. | Treat inbox and chat as two explicit mobile screens with a clear back action. |
+| Profile | Dedicated profile component with Posts, Projects and About tabs. | Preserve the tabs; clarify identity, follow actions and project highlights. |
+| Settings/privacy | Important controls are in a modal and may be difficult to discover. | Group privacy, account and storage controls in a predictable settings destination. |
+| Feedback states | Toasts, empty states and loading states exist in places but need a consistent system. | Standardize success, error, loading, empty and disabled states. |
+
+## Core interaction principles
+
+1. Main navigation has five destinations: Home, Explore, Create, DMs and Profile.
+2. A primary action should be visually obvious; secondary actions should not compete with it.
+3. Common actions should generally take one or two taps.
+4. Avoid asking users to fill long forms for ordinary social actions.
+5. Use progressive disclosure: show advanced options only when relevant.
+6. Keep mobile navigation stable across all sections.
+7. Every modal/screen must have an obvious close or back action and preserve context where practical.
+8. Preserve keyboard accessibility, visible focus, readable contrast and touch targets.
+9. Never make an interaction look clickable if it has no working action.
+10. Keep existing APIs and server-side permission checks; UI changes must not weaken security.
+
+## Design system v1
+
+### Brand
+
+- Base background: charcoal/near-black `#10110F`
+- Primary surface: `#171916`
+- Raised surface: `#1D201C`
+- Border: `#292D27`
+- Primary text: `#F2F4ED`
+- Secondary text: `#92988C`
+- Accent lime: `#C7F36B`
+- Accent teal: `#55D5C2`
+- Display typeface: Space Grotesk
+- Interface typeface: DM Sans
+
+### Layout and spacing
+
+Use a consistent 4px spacing base. Initial scale: 4, 8, 12, 16, 20, 24, 32, 40, 48px. Use a readable single-column content flow on narrow screens. Avoid forcing desktop multi-column layouts onto phones.
+
+### Shape and elevation
+
+- Small controls: 10–12px radius.
+- Cards and panels: 14–18px radius.
+- Large sheets/modals: 20–24px radius.
+- Prefer subtle borders and surface contrast over heavy shadows.
+- Use motion for feedback and state transitions, not decoration.
+
+### Components to standardize
+
+- Primary, secondary, quiet and destructive buttons.
+- Icon buttons with accessible labels.
+- Text fields, search fields and short-form inputs.
+- Navigation items and active states.
+- Feed cards, story/moment avatars and profile headers.
+- Tabs, chips and badges.
+- Sheets/modals, toast notifications and confirmation prompts.
+- Skeletons, empty states, error states and offline indicators.
+
+## Responsive behavior
+
+- Small phones: one content column; bottom navigation remains visible; chat list and chat view are separate states.
+- Larger phones/tablets: use available width without stretching text lines excessively.
+- Desktop: retain a sidebar/content layout where useful, but keep the same destination model and action names.
+- Respect safe areas and the on-screen keyboard.
+
+## Accessibility and usability acceptance checks
+
+- Main destinations can be reached without guessing.
+- Buttons have clear labels or accessible names.
+- Inputs have visible labels and helpful error messages.
+- Touch targets are comfortably tappable.
+- Loading and empty states explain what is happening and what to do next.
+- Back/close actions work consistently.
+- No existing social feature disappears during the redesign.
+
+## Day 1 exit criteria
+
+- [x] Inspect the main app, global stylesheet, Explore and Profile components.
+- [x] Record the initial UX findings.
+- [x] Establish the first design tokens and interaction principles.
+- [ ] Map every existing navigation action to a destination.
+- [ ] Agree the Home screen hierarchy before changing its JSX.
+- [ ] Begin implementation of the shared navigation and shell in Day 2.
+
+## Next development sequence
+
+1. Finish the route/action map and screen inventory.
+2. Implement the shared responsive navigation shell.
+3. Redesign Home/feed and quick-create flow.
+4. Redesign Explore, DMs and Profile.
+5. Align Circles, Projects, Moments, notifications and settings.
+6. Test on narrow Android viewports and verify all existing actions.
