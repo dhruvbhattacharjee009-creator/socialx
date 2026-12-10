@@ -20,6 +20,7 @@ export async function GET() {
       FROM posts p JOIN users u ON u.id = p.author_id
       LEFT JOIN profiles pr ON pr.user_id = u.id
       WHERE p.visibility = 'public'
+        AND (${user?.id ?? null}::text IS NULL OR NOT EXISTS (SELECT 1 FROM user_blocks b WHERE (b.blocker_id=${user?.id ?? null} AND b.blocked_id=p.author_id) OR (b.blocker_id=p.author_id AND b.blocked_id=${user?.id ?? null})))
       ORDER BY p.created_at DESC LIMIT 50
     `;
     return NextResponse.json({ posts: rows });
