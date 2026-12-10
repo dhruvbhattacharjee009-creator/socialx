@@ -22,6 +22,12 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
         (SELECT COUNT(*)::int FROM likes WHERE post_id = ${id}::uuid) AS likes
     `;
     if (!rows.length) return NextResponse.json({ error: "Post not found." }, { status: 404 });
+    if (rows[0].liked) {
+      const owner = await sql`SELECT author_id FROM posts WHERE id = ${id}::uuid LIMIT 1`;
+      if (owner[0]?.author_id && owner[0].author_id !== user.id) {
+        await sql`INSERT INTO notifications (recipient_id, actor_id, type, entity_id) VALUES (${owner[0].author_id}, ${user.id}, 'like', ${id}::uuid)`;
+      }
+    }
     return NextResponse.json(rows[0]);
   } catch {
     return NextResponse.json({ error: "Unable to update appreciation." }, { status: 400 });
