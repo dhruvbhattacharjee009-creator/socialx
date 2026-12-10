@@ -251,3 +251,13 @@
 .post-media-preview,.moment-media-preview{display:block;width:100%;max-height:280px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#0c100d;margin:12px 0}
 .media-upload-label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 13px;border:1px dashed #59614e;border-radius:10px;background:#1b2118;color:#c7f36b;font-size:10px;font-weight:600}
 .media-upload-label input{max-width:100%;font-size:10px;color:#aab29f}
+
+/* Trust & safety controls */
+.explore-person{position:relative}
+.explore-card-actions{flex-wrap:wrap}
+.explore-card-actions .safety-action{padding:5px 7px;border:1px solid #ffffff18;border-radius:7px;background:transparent;color:#9ca99a;font-size:9px}
+.explore-card-actions .safety-action:hover{border-color:#e28c83;color:#f0a39b}
+.explore-report-form{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px 0 2px}
+.explore-report-form select{min-width:0;flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;background:#171b16;color:var(--text);font-size:10px}
+.explore-report-form button{padding:8px 10px;border:0;border-radius:8px;background:#d5f47a;color:#19200f;font-size:10px;font-weight:700}
+.explore-safety-notice{padding:9px 12px;border:1px solid #667b4b66;border-radius:9px;background:#202b19;color:#d4edaa;font-size:10px}
