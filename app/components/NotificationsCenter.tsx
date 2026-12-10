@@ -109,7 +109,7 @@ export default function NotificationsCenter({ signedIn, onRequireAuth }: { signe
             <div className="notification-avatar">{(item.actor_name || "S").slice(0, 1).toUpperCase()}</div>
             <div className="notification-copy"><p><strong>{item.actor_name}</strong> {messageFor(item.type)}.</p><small>@{item.actor_username} · {new Date(item.created_at).toLocaleString()}</small></div>
             {!item.read_at && <button className="notification-mark-one" onClick={() => markOneRead(item.id)} aria-label="Mark notification as read">Mark read</button>}
-            {!item.read_at && <span className="notification-unread-dot" />
+            {!item.read_at && <span className="notification-unread-dot" />}
           </article>)}
           {!loading && !error && !items.length && <div className="notification-empty"><Bell size={24} /><strong>You're all caught up.</strong><span>When people interact with you, updates will appear here.</span></div>}
         </div>
