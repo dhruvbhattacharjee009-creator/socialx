@@ -9,7 +9,7 @@ export async function GET() {
     const sql = neon(process.env.DATABASE_URL!);
     const rows = await sql`
       SELECT c.id, c.type, c.title, c.updated_at,
-        (SELECT m.content FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,
+        (SELECT m.content FROM messages m WHERE m.conversation_id=c.id AND m.expires_at > now() ORDER BY m.created_at DESC LIMIT 1) AS last_message,
         (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message_at,
         (SELECT json_agg(json_build_object('id',u.id,'name',u.name,'username',p.username))
           FROM conversation_members cm JOIN users u ON u.id=cm.user_id
