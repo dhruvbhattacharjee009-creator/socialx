@@ -39,7 +39,7 @@ export async function POST(request: Request, { params }: Context) {
       return NextResponse.json({ error: "Comments must contain 1–1,000 characters." }, { status: 400 });
     }
     const sql = neon(process.env.DATABASE_URL!);
-    const post = await sql`SELECT id FROM posts WHERE id = ${id}::uuid LIMIT 1`;
+    const post = await sql`SELECT id, author_id FROM posts WHERE id = ${id}::uuid LIMIT 1`;
     if (!post.length) return NextResponse.json({ error: "Post not found." }, { status: 404 });
     if (parentId) {
       const parent = await sql`SELECT id FROM comments WHERE id = ${parentId}::uuid AND post_id = ${id}::uuid LIMIT 1`;
@@ -50,6 +50,9 @@ export async function POST(request: Request, { params }: Context) {
       VALUES (${id}::uuid, ${user.id}, ${parentId}::uuid, ${content})
       RETURNING id, post_id, parent_id, content, created_at
     `;
+    if (post[0].author_id !== user.id) {
+      await sql`INSERT INTO notifications (recipient_id, actor_id, type, entity_id) VALUES (${post[0].author_id}, ${user.id}, 'comment', ${id}::uuid)`;
+    }
     return NextResponse.json({ comment: rows[0] }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Unable to publish comment." }, { status: 500 });
