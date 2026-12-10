@@ -1,0 +1,41 @@
+import { neon } from "@neondatabase/serverless";
+import { NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
+export const runtime = "nodejs";
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
+  try {
+    const user = await getSessionUser();
+    if (!user) return NextResponse.json({ error: "Sign in to view messages." }, { status: 401 });
+    const { id } = await context.params;
+    const sql = neon(process.env.DATABASE_URL!);
+    const membership = await sql`SELECT 1 FROM conversation_members WHERE conversation_id=${id}::uuid AND user_id=${user.id} LIMIT 1`;
+    if (!membership.length) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
+    const rows = await sql`
+      SELECT m.id,m.content,m.created_at,m.sender_id,u.name AS sender_name,
+        COALESCE(p.username,split_part(u.email,'@',1)) AS sender_handle
+      FROM messages m JOIN users u ON u.id=m.sender_id
+      LEFT JOIN profiles p ON p.user_id=u.id
+      WHERE m.conversation_id=${id}::uuid ORDER BY m.created_at ASC LIMIT 200
+    `;
+    await sql`UPDATE conversation_members SET last_read_at=now() WHERE conversation_id=${id}::uuid AND user_id=${user.id}`;
+    return NextResponse.json({ messages: rows });
+  } catch { return NextResponse.json({ error: "Unable to load messages." }, { status: 400 }); }
+}
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  try {
+    const user = await getSessionUser();
+    if (!user) return NextResponse.json({ error: "Sign in to send messages." }, { status: 401 });
+    const { id } = await context.params;
+    const body = await request.json();
+    const content = typeof body.content === "string" ? body.content.trim() : "";
+    if (!content || content.length > 4000) return NextResponse.json({ error: "Messages must be 1–4,000 characters." }, { status: 400 });
+    const sql = neon(process.env.DATABASE_URL!);
+    const membership = await sql`SELECT 1 FROM conversation_members WHERE conversation_id=${id}::uuid AND user_id=${user.id} LIMIT 1`;
+    if (!membership.length) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
+    const rows = await sql`INSERT INTO messages (conversation_id,sender_id,content) VALUES (${id}::uuid,${user.id},${content}) RETURNING id,content,created_at,sender_id`;
+    await sql`UPDATE conversations SET updated_at=now() WHERE id=${id}::uuid`;
+    const recipients = await sql`SELECT user_id FROM conversation_members WHERE conversation_id=${id}::uuid AND user_id<>${user.id}`;
+    for (const recipient of recipients) await sql`INSERT INTO notifications (recipient_id,actor_id,type,entity_id) VALUES (${recipient.user_id},${user.id},'message',${id}::uuid)`;
+    return NextResponse.json({ message: rows[0] }, { status: 201 });
+  } catch { return NextResponse.json({ error: "Unable to send message." }, { status: 400 }); }
+}
