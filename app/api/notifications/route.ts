@@ -26,12 +26,18 @@ export async function GET() {
   }
 }
 
-export async function PATCH() {
+export async function PATCH(request: Request) {
   try {
     const user = await getSessionUser();
     if (!user) return NextResponse.json({ error: "Sign in to update notifications." }, { status: 401 });
     const sql = neon(process.env.DATABASE_URL!);
-    await sql`UPDATE notifications SET read_at = now() WHERE recipient_id = ${user.id} AND read_at IS NULL`;
+    const body = await request.json().catch(() => ({}));
+    const id = typeof body.id === "string" ? body.id : null;
+    if (id) {
+      await sql`UPDATE notifications SET read_at = now() WHERE id = ${id} AND recipient_id = ${user.id} AND read_at IS NULL`;
+    } else {
+      await sql`UPDATE notifications SET read_at = now() WHERE recipient_id = ${user.id} AND read_at IS NULL`;
+    }
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Unable to update notifications." }, { status: 500 });
