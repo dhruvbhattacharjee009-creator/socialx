@@ -20,6 +20,7 @@ export async function POST(_request: Request, { params }: Context) {
       return NextResponse.json({ following: false });
     }
     await sql`INSERT INTO follows (follower_id, following_id) VALUES (${user.id}, ${id}) ON CONFLICT DO NOTHING`;
+    await sql`INSERT INTO notifications (recipient_id, actor_id, type) VALUES (${id}, ${user.id}, 'follow')`;
     return NextResponse.json({ following: true });
   } catch {
     return NextResponse.json({ error: "Unable to update follow." }, { status: 500 });
