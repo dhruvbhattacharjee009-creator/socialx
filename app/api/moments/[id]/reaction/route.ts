@@ -15,6 +15,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const rows = await sql`SELECT author_id FROM moments WHERE id=${id}::uuid AND expires_at > now() LIMIT 1`;
     if (!rows[0]) return NextResponse.json({ error: "This moment has expired." }, { status: 404 });
     if (rows[0].author_id === user.id) return NextResponse.json({ error: "You cannot react to your own moment." }, { status: 400 });
+    const canView = await sql`SELECT 1 FROM follows WHERE follower_id=${user.id} AND following_id=${rows[0].author_id} LIMIT 1`;
+    if (!canView.length) return NextResponse.json({ error: "Follow this member to react to their moment." }, { status: 403 });
     await sql`INSERT INTO moment_reactions (moment_id,user_id,reaction) VALUES (${id}::uuid,${user.id},${reaction}) ON CONFLICT (moment_id,user_id) DO UPDATE SET reaction=EXCLUDED.reaction, created_at=now()`;
     return NextResponse.json({ reaction });
   } catch { return NextResponse.json({ error: "Unable to save reaction." }, { status: 400 }); }
