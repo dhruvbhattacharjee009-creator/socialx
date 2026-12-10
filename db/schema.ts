@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   AnyPgColumn,
   boolean,
@@ -170,7 +171,7 @@ export const moments = pgTable("moments", {
   mediaUrl: text("media_url"),
   mediaType: varchar("media_type", { length: 20 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull().default(sql`now() + interval '24 hours'`),
 }, (table) => [index("moments_active_created_idx").on(table.expiresAt, table.createdAt)]);
 
 export const momentViews = pgTable("moment_views", {
