@@ -1,6 +1,6 @@
 # SOCIALX UI 3.0 — Day 1 UX Audit & Design System
 
-Status: Day 1 started  
+Status: Day 1 completed; Day 2 implementation committed  
 Scope: Audit and design foundation only. Existing product behavior and backend APIs must be preserved.
 
 ## Product objective
@@ -102,9 +102,25 @@ Use a consistent 4px spacing base. Initial scale: 4, 8, 12, 16, 20, 24, 32, 40, 
 - [x] Inspect the main app, global stylesheet, Explore and Profile components.
 - [x] Record the initial UX findings.
 - [x] Establish the first design tokens and interaction principles.
-- [ ] Map every existing navigation action to a destination.
-- [ ] Agree the Home screen hierarchy before changing its JSX.
-- [ ] Begin implementation of the shared navigation and shell in Day 2.
+- [x] Map every existing navigation action to a destination.
+- [x] Agree the Home screen hierarchy before changing its JSX.
+- [x] Begin implementation of the shared navigation and shell in Day 2.
+
+## Day 2 implementation notes
+
+- Consolidated duplicate sidebar destinations into Home, Explore, Create project, DMs and Settings.
+- Added a Discover / Following feed switch. Following is filtered server-side to followed accounts plus the signed-in user's own posts.
+- Simplified the home composer into one Create entry with Post, Moment and Project update shortcuts.
+- Applied Paper SOCIALX as the current default visual theme: warm ivory, charcoal text and muted green accents.
+- Existing social creation flows and backend permissions are preserved.
+
+## Day 2 verification checklist
+
+- [x] Commit navigation and Home experience changes.
+- [x] Add server-side Following feed filter.
+- [x] Apply Paper theme foundation.
+- [ ] Confirm production build and deployment.
+- [ ] Test feed tabs and navigation on a narrow Android viewport.
 
 ## Next development sequence
 
