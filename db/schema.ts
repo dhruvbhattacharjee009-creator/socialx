@@ -162,6 +162,33 @@ export const notifications = pgTable("notifications", {
   index("notifications_recipient_created_idx").on(table.recipientId, table.createdAt),
 ]);
 
+
+export const moments = pgTable("moments", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  authorId: text("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  content: varchar("content", { length: 800 }),
+  mediaUrl: text("media_url"),
+  mediaType: varchar("media_type", { length: 20 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (table) => [index("moments_active_created_idx").on(table.expiresAt, table.createdAt)]);
+
+export const momentViews = pgTable("moment_views", {
+  momentId: uuid("moment_id").notNull().references(() => moments.id, { onDelete: "cascade" }),
+  viewerId: text("viewer_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  viewedAt: timestamp("viewed_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.momentId, table.viewerId] }),
+  index("moment_views_viewer_idx").on(table.viewerId, table.viewedAt),
+]);
+
+export const momentReactions = pgTable("moment_reactions", {
+  momentId: uuid("moment_id").notNull().references(() => moments.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  reaction: varchar("reaction", { length: 16 }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [primaryKey({ columns: [table.momentId, table.userId] })]);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Profile = typeof profiles.$inferSelect;
