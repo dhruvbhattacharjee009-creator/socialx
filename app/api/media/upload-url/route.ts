@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     });
     const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 300 });
     const publicUrl = `${endpoint.replace(/\/$/, "")}/${bucket}/${key.split("/").map(encodeURIComponent).join("/")}`;
-    return NextResponse.json({ uploadUrl, publicUrl, key, method: "PUT", headers: { "Content-Type": contentType }, expiresIn: 300 });
+    return NextResponse.json({ uploadUrl, publicUrl, key, method: "PUT", headers: { "Content-Type": contentType, "Cache-Control": "public, max-age=31536000, immutable" }, expiresIn: 300 });
   } catch {
     return NextResponse.json({ error: "Unable to prepare this upload." }, { status: 500 });
   }
