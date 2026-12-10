@@ -10,6 +10,8 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     const sql = neon(process.env.DATABASE_URL!);
     const membership = await sql`SELECT 1 FROM conversation_members WHERE conversation_id=${id}::uuid AND user_id=${user.id} LIMIT 1`;
     if (!membership.length) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
+    const blocked = await sql`SELECT 1 FROM conversations c JOIN conversation_members other ON other.conversation_id=c.id AND other.user_id<>${user.id} JOIN user_blocks b ON (b.blocker_id=${user.id} AND b.blocked_id=other.user_id) OR (b.blocker_id=other.user_id AND b.blocked_id=${user.id}) WHERE c.id=${id}::uuid AND c.type='direct' LIMIT 1`;
+    if (blocked.length) return NextResponse.json({ error: "Messaging is unavailable for this conversation." }, { status: 403 });
     await sql`DELETE FROM messages WHERE conversation_id=${id}::uuid AND expires_at <= now()`;
     await sql`UPDATE conversation_members SET last_read_at=now() WHERE conversation_id=${id}::uuid AND user_id=${user.id}`;
     const rows = await sql`
