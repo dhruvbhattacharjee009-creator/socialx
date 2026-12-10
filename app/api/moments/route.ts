@@ -20,6 +20,7 @@ export async function GET() {
       FROM moments m JOIN users u ON u.id=m.author_id
       LEFT JOIN profiles p ON p.user_id=u.id
       WHERE m.expires_at > now()
+        AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE (b.blocker_id=${user.id} AND b.blocked_id=m.author_id) OR (b.blocker_id=m.author_id AND b.blocked_id=${user.id}))
         AND (m.author_id=${user.id} OR EXISTS(
           SELECT 1 FROM follows f WHERE f.follower_id=${user.id} AND f.following_id=m.author_id
         ))
