@@ -9,7 +9,7 @@ export async function GET() {
     const sql = neon(process.env.DATABASE_URL!);
     const user = await getSessionUser();
     const rows = await sql`
-      SELECT p.id, p.content, p.created_at,
+      SELECT p.id, p.content, p.media_url, p.media_type, p.created_at,
         u.id AS author_id, u.name AS author_name,
         COALESCE(pr.username, split_part(u.email, '@', 1)) AS handle,
         COALESCE(pr.headline, 'SOCIALX member') AS headline,
@@ -34,14 +34,19 @@ export async function POST(request: Request) {
     if (!user) return NextResponse.json({ error: "Sign in to publish a post." }, { status: 401 });
     const body = await request.json();
     const content = typeof body.content === "string" ? body.content.trim() : "";
-    if (!content || content.length > 5000) {
-      return NextResponse.json({ error: "Posts must contain 1–5,000 characters." }, { status: 400 });
+    const mediaUrl = typeof body.mediaUrl === "string" ? body.mediaUrl.trim() : "";
+    const mediaType = body.mediaType === "video" ? "video" : body.mediaType === "image" ? "image" : null;
+    if ((!content && !mediaUrl) || content.length > 5000) {
+      return NextResponse.json({ error: "Add text or media. Post text must be under 5,000 characters." }, { status: 400 });
+    }
+    if (mediaUrl && (!/^https:\/\//i.test(mediaUrl) || mediaUrl.length > 2000 || !mediaType)) {
+      return NextResponse.json({ error: "Use a valid HTTPS image or video URL." }, { status: 400 });
     }
     const sql = neon(process.env.DATABASE_URL!);
     const rows = await sql`
-      INSERT INTO posts (author_id, content, visibility)
-      VALUES (${user.id}, ${content}, 'public')
-      RETURNING id, content, created_at
+      INSERT INTO posts (author_id, content, media_url, media_type, visibility)
+      VALUES (${user.id}, ${content}, ${mediaUrl || null}, ${mediaUrl ? mediaType : null}, 'public')
+      RETURNING id, content, media_url, media_type, created_at
     `;
     return NextResponse.json({ post: rows[0] }, { status: 201 });
   } catch {
