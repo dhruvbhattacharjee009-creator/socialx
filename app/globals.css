@@ -72,3 +72,27 @@
 
 .circle-list{display:flex;flex-direction:column;gap:9px;max-height:36vh;overflow:auto;margin-top:14px}.circle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.09);border-radius:13px;background:rgba(255,255,255,.035)}.circle-row>div{min-width:0}.circle-row strong{display:block}.circle-row p{margin:4px 0;color:var(--muted,#999);font-size:12px}.circle-row small{color:var(--muted,#999);font-size:10px}.circle-row .follow-mini{flex:none}
 .message-unsend{display:block;margin-top:5px;margin-left:auto;border:0;background:transparent;color:#e3a39b;font-size:9px;padding:2px 0}.message-unsend:hover{color:#ffb9ad}
+
+/* X Moments */
+.moments-section{margin:25px 0 7px;padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(120deg,rgba(199,243,107,.055),rgba(255,255,255,.018))}
+.moments-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.moments-heading h2{font:600 17px var(--display);margin:4px 0 0}
+.moments-strip{display:flex;gap:15px;overflow-x:auto;padding:2px 2px 5px;scrollbar-width:none}
+.moments-strip::-webkit-scrollbar{display:none}
+.moment-chip{flex:0 0 62px;display:grid;justify-items:center;gap:6px;border:0;background:none;color:inherit;padding:0;cursor:pointer}
+.moment-chip small{max-width:65px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a8b19d;font-size:9px}
+.moment-ring{width:53px;height:53px;border-radius:50%;padding:3px;display:grid;place-items:center;background:conic-gradient(#c7f36b,#42d7bd,#c7f36b);box-shadow:0 0 0 2px #22291e}
+.moment-chip.viewed .moment-ring{background:#596052}
+.moment-avatar{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:#293225;color:#d8f6a2;font-size:17px;font-weight:700;border:2px solid #171b15}
+.moment-chip.add .moment-ring{background:#313b29}
+.moment-chip.add .moment-ring span{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;border:2px dashed #9cbd68;color:#c7f36b;font-size:22px}
+.moment-add{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #465339;border-radius:8px;background:#222b1c;color:#c7f36b;font-size:9px}
+.moment-viewer-modal{max-width:480px}
+.moment-media{display:block;width:100%;max-height:55vh;object-fit:contain;border-radius:12px;background:#0d100c;margin-top:14px}
+.moment-view-copy{font-size:14px;line-height:1.7;color:#e0e6d9;white-space:pre-wrap}
+.moment-reactions{display:flex;gap:9px;padding-top:10px;border-top:1px solid var(--line)}
+.moment-reactions button{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:#252c20;font-size:20px}
+.moment-viewers{display:grid;gap:9px;padding-top:12px;border-top:1px solid var(--line)}
+.moment-viewers>div{display:flex;justify-content:space-between;gap:10px;color:#dbe3d2;font-size:11px}
+.moment-viewers small{color:#8d9884}
+@media(max-width:720px){.moments-section{margin:20px 0 5px;padding:13px}.moments-strip{gap:12px}}
