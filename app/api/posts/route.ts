@@ -18,6 +18,7 @@ export async function GET() {
         CASE WHEN ${user?.id ?? null}::text IS NULL THEN false
           ELSE EXISTS (SELECT 1 FROM likes mine WHERE mine.post_id = p.id AND mine.user_id = ${user?.id ?? null}) END AS liked
       FROM posts p JOIN users u ON u.id = p.author_id
+      LEFT JOIN profiles pr ON pr.user_id = u.id
       WHERE p.visibility = 'public'
       ORDER BY p.created_at DESC LIMIT 50
     `;
