@@ -42,3 +42,12 @@
 .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .profile-discover{display:flex;align-items:center;gap:8px;color:#aeb7a3;font-size:9px;margin:10px 0}
 .profile-discover input{accent-color:var(--lime)}
+
+.discover-list{display:grid;gap:12px;margin-top:15px}
+.discover-member{display:flex;align-items:center;gap:9px}
+.discover-member .avatar{width:32px;height:32px}
+.discover-info{display:grid;gap:4px;min-width:0;flex:1}
+.discover-info strong{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.discover-info span{font-size:8px;color:#879080;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.follow-mini{width:27px;height:27px;border:1px solid #414a37;background:#20271b;color:var(--lime);border-radius:7px;font-size:16px}
+.follow-mini.following{width:auto;padding:0 7px;font-size:8px;color:#b8c2ae}
