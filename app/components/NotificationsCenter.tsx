@@ -11,7 +11,7 @@ type Notification = {
   actor_username: string;
 };
 
-export default function NotificationsCenter({ signedIn }: { signedIn: boolean }) {
+export default function NotificationsCenter({ signedIn, onRequireAuth }: { signedIn: boolean; onRequireAuth: () => void }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -20,7 +20,7 @@ export default function NotificationsCenter({ signedIn }: { signedIn: boolean })
 
   async function show() {
     if (!signedIn) {
-      window.dispatchEvent(new CustomEvent("socialx:auth-required"));
+      onRequireAuth();
       return;
     }
     setOpen(true);
