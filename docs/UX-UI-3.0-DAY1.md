@@ -20,7 +20,7 @@ Make SOCIALX understandable and comfortable on a small Android screen within the
 
 | Surface | Current observation | UX 3.0 direction |
 |---|---|---|
-| Global navigation | Desktop sidebar and mobile bottom navigation expose different routes/actions; the mobile Explore action currently opens Circles. | Define one route/action map and make labels and destinations consistent. |
+| Global navigation | Desktop sidebar contains both “Explore Circles” and “Circles” entries that open the same Explore surface; mobile uses a five-item bar. | Remove duplicate destinations and make labels/actions consistent across layouts. |
 | Home/feed | Multiple actions and feature entry points compete for attention. | Prioritize Stories/Moments, feed content and one clear create entry point. |
 | Create | Post, Moment and Project creation are separate flows. | Use one create hub with three clear choices, then focused short flows. |
 | Explore | Dedicated component with People, Projects and Circles tabs; search and creation controls share the same surface. | Keep the three discovery categories, simplify the hierarchy and make results more visual. |
