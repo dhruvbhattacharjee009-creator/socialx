@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {Heart,Plus,Send,Search,LogOut,Sparkles,X,Home,Users,MessageCircle,Bell,Bookmark,Compass,Check,Menu,ArrowRight} from "lucide-react";
+import {Heart,Plus,Send,Search,LogOut,Sparkles,X,Home,Users,MessageCircle,Bell,Bookmark,Compass,Check,Menu,ArrowLeft,ArrowRight} from "lucide-react";
 import NotificationsCenter from "./components/NotificationsCenter";
 import ExploreHub from "./components/ExploreHub";
 import ProfileExperience from "./components/ProfileExperience";
