@@ -10,7 +10,7 @@ type ProfileData = {
 type ProfilePost={id:string;content:string;media_url:string|null;media_type:string|null;created_at:string};
 type ProfileProject={id:string;title:string;summary:string;category:string;status:string;looking_for:string|null;created_at:string;update_count:number};
 
-export default function ProfileExperience({open,username,onClose,onEdit,onFollow,onRequireAuth,signedIn}:{open:boolean;username:string;onClose:()=>void;onEdit:()=>void;onFollow:(id:string)=>void;onRequireAuth:()=>void;signedIn:boolean}){
+export default function ProfileExperience({open,username,onClose,onEdit,onFollow,onRequireAuth,signedIn,theme,onThemeChange}:{open:boolean;username:string;onClose:()=>void;onEdit:()=>void;onFollow:(id:string)=>void;onRequireAuth:()=>void;signedIn:boolean;theme:string;onThemeChange:(theme:string)=>void}){
  const [profile,setProfile]=useState<ProfileData|null>(null);
  const [posts,setPosts]=useState<ProfilePost[]>([]);
  const [projects,setProjects]=useState<ProfileProject[]>([]);
@@ -20,7 +20,7 @@ export default function ProfileExperience({open,username,onClose,onEdit,onFollow
  useEffect(()=>{if(!open||!username)return;let live=true;setLoading(true);setError("");fetch("/api/profile/"+encodeURIComponent(username),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Profile unavailable");if(live){setProfile(d.profile);setPosts(d.posts||[]);setProjects(d.projects||[])}}).catch(e=>{if(live)setError(e instanceof Error?e.message:"Unable to load profile.")}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[open,username]);
  if(!open)return null;
  return <section className="profile2-shell profile-tab-page">
-   <header className="profile2-topbar"><span>THE PERSON BEHIND THE PROGRESS</span></header>
+   <header className="profile2-topbar"><span>THE PERSON BEHIND THE PROGRESS</span><div className="theme-quick profile-theme-picker"><span>THEME</span>{["paper","midnight","mint","focus","sunset","ocean"].map(t=><button key={t} className={theme===t?"chosen":""} aria-label={"Use "+t+" theme"} title={t} onClick={()=>onThemeChange(t)}><i/></button>)}</div></header>
    {loading&&!profile&&<div className="profile2-loading">Building your profile space…</div>}
    {error&&<div className="profile2-error">{error}</div>}
    {profile&&<>
