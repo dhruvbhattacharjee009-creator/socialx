@@ -604,3 +604,12 @@ h1{color:#292d25}h1 span,.eyebrow{color:#55734a}
 .offline-page p:not(.section-kicker){color:#73786c;line-height:1.7}
 .offline-page a{margin-top:14px;padding:12px 17px;border-radius:10px;background:#55734a;color:white;font-weight:750;text-decoration:none}
 @media(max-width:600px){.create-hub-options{grid-template-columns:1fr}.create-hub-options button{min-height:0;display:grid;grid-template-columns:38px 1fr;align-items:center;column-gap:10px;padding:12px}.create-hub-options button>span{grid-row:span 2}.create-hub-options button small{grid-column:2}.create-hub-modal,.saved-posts-modal{width:100%;max-height:100dvh;height:auto;max-height:100dvh;overflow:auto;border-radius:0;padding:18px 15px calc(18px + env(safe-area-inset-bottom))}.pwa-install-prompt{top:8px;right:8px}}
+
+
+.repost-modal{width:min(520px,94vw);padding:22px;background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.repost-modal .modal-head h2{margin:4px 0;color:var(--text);font:650 25px var(--display)}
+.repost-preview{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.repost-preview strong{font-size:11px;color:var(--text)}
+.repost-preview p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.5;max-height:80px;overflow:hidden}
+.repost-modal textarea{width:100%;min-height:90px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;font-size:12px}
+.repost-modal .modal-tools span{color:var(--muted);font-size:9px}
