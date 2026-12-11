@@ -130,3 +130,36 @@ Use a consistent 4px spacing base. Initial scale: 4, 8, 12, 16, 20, 24, 32, 40, 
 4. Redesign Explore, DMs and Profile.
 5. Align Circles, Projects, Moments, notifications and settings.
 6. Test on narrow Android viewports and verify all existing actions.
+
+
+## Day 3 — Explore 3.0 progress
+
+Status: Implementation started; deployment and device verification pending.
+
+- Reworked Explore's category experience while preserving the existing People, Projects and Circles data/API contracts.
+- Added quick People filters: Everyone and Following.
+- Added dynamic Project category chips based on available project categories.
+- Made search placeholders contextual to the active Explore category.
+- Improved empty-search states with a clear-search action.
+- Preserved follow, message, project detail, Circle join/create, report and block actions.
+- Added Paper-theme styling for compact, tappable filter chips.
+- Corrected a stray escaped newline in the Explore component source.
+
+### Day 3 acceptance checklist
+
+- [x] Add quick People filters.
+- [x] Add dynamic Project category filters.
+- [x] Make search contextual to the active category.
+- [x] Improve empty and no-match states.
+- [x] Preserve existing safety and social actions.
+- [ ] Verify TypeScript and production build.
+- [ ] Deploy the latest main commit successfully.
+- [ ] Test Explore on a 360px-wide Android viewport and with two accounts.
+
+### Remaining sequence
+
+1. Finish and verify Explore 3.0.
+2. Build DMs 2.0 as a clearer mobile-first inbox/chat experience.
+3. Redesign Profile 3.0.
+4. Unify Create, Circles and Moments flows.
+5. Complete theme consistency, accessibility and end-to-end testing.
