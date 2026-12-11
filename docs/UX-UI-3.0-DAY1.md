@@ -163,3 +163,18 @@ Status: Implementation started; deployment and device verification pending.
 3. Redesign Profile 3.0.
 4. Unify Create, Circles and Moments flows.
 5. Complete theme consistency, accessibility and end-to-end testing.
+
+
+## Profile 3.0 and DMs 2.0
+
+- Replaced the long profile form with a live preview, focused identity section, expandable photo and education/link sections, and a clear save action.
+- Styled the profile viewer to match the Paper SOCIALX theme, with familiar avatar, cover, stats, Posts/Projects/About tabs and a visual post grid.
+- Rebuilt the inbox with clearer conversation search, person search, a stronger new-message action and conversation previews.
+- Mobile DMs now use a full-screen inbox-to-chat transition with a visible back action; desktop keeps the side-by-side layout.
+- Added per-message expiry information and explicit “Unsend for everyone” action while preserving existing APIs, authorization, 72-hour expiry and read receipts.
+
+### Verification pending
+- [ ] Production TypeScript/build check and deployment READY.
+- [ ] Test profile save, image upload, tabs and follow action.
+- [ ] Test DM search, new message, send, Seen and unsend with two accounts.
+- [ ] Verify mobile keyboard and safe-area layout on Android.
