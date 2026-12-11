@@ -196,3 +196,11 @@ Status: Implementation started; deployment and device verification pending.
 3. Add feed preferences and friend-activity privacy controls.
 4. Build a permission-checked moderation review workflow for reports.
 5. Run end-to-end auth, uploads, messaging expiry, Seen, unsend and two-account QA on mobile.
+
+
+## Moments reliability pass
+
+- Added owner-only deletion for X Moments, including cleanup of associated views and reactions.
+- Added a Delete moment action to the owner's Moment viewer.
+- Fixed initial Moment loading after authentication: the loader no longer checks a stale pre-login React state closure before calling the authenticated API.
+- Remaining: verify create/view/react/delete and 24-hour cleanup with two accounts.
