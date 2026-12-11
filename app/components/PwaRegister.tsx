@@ -28,7 +28,8 @@ export default function PwaRegister() {
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
-      window.removeEventListener("load", registerWorker);\n      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("load", registerWorker); 
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
