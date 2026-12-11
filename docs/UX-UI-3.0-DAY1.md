@@ -178,3 +178,21 @@ Status: Implementation started; deployment and device verification pending.
 - [ ] Test profile save, image upload, tabs and follow action.
 - [ ] Test DM search, new message, send, Seen and unsend with two accounts.
 - [ ] Verify mobile keyboard and safe-area layout on Android.
+
+
+## UI 3.0 — Appearance and settings pass
+
+- Added a dedicated Settings experience with all six themes: Paper, Midnight, Mint, Focus, Sunset and Ocean.
+- Theme selection is available on mobile and desktop from Settings, and is persisted locally on the device.
+- Added a Reduce motion preference with persistent local setting and CSS motion reduction.
+- Kept message Seen receipts and blocked-member management inside Settings.
+- Added active destination feedback to mobile navigation for Home, Explore, DMs and Profile.
+- Applied theme tokens across the app shell, feed cards, navigation, settings, profile and messaging surfaces. Further per-component contrast QA is still required for every theme.
+
+### Next implementation priorities
+
+1. Add saved posts and reposts with attributed source context.
+2. Finish Create hub and dedicated Moments/Circles flows.
+3. Add feed preferences and friend-activity privacy controls.
+4. Build a permission-checked moderation review workflow for reports.
+5. Run end-to-end auth, uploads, messaging expiry, Seen, unsend and two-account QA on mobile.
