@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Edit3, ExternalLink, Grid3X3, Heart, MessageCircle, Users, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, Edit3, ExternalLink, Grid3X3, Heart, MessageCircle, Users } from "lucide-react";
 
 type ProfileData = {
   id:string; name:string; username:string; headline:string|null; bio:string|null; college:string|null; course:string|null;
@@ -19,9 +19,8 @@ export default function ProfileExperience({open,username,onClose,onEdit,onFollow
  const [error,setError]=useState("");
  useEffect(()=>{if(!open||!username)return;let live=true;setLoading(true);setError("");fetch("/api/profile/"+encodeURIComponent(username),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Profile unavailable");if(live){setProfile(d.profile);setPosts(d.posts||[]);setProjects(d.projects||[])}}).catch(e=>{if(live)setError(e instanceof Error?e.message:"Unable to load profile.")}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[open,username]);
  if(!open)return null;
- return <div className="modal-backdrop profile2-backdrop" onClick={onClose}>
-  <section className="profile2-shell" onClick={e=>e.stopPropagation()}>
-   <header className="profile2-topbar"><button className="profile2-back" onClick={onClose}><ArrowLeft size={17}/> Back</button><span>THE PERSON BEHIND THE PROGRESS</span><button className="profile2-close" onClick={onClose} aria-label="Close profile"><X/></button></header>
+ return <section className="profile2-shell profile-tab-page">
+   <header className="profile2-topbar"><span>THE PERSON BEHIND THE PROGRESS</span></header>
    {loading&&!profile&&<div className="profile2-loading">Building your profile space…</div>}
    {error&&<div className="profile2-error">{error}</div>}
    {profile&&<>
@@ -43,6 +42,5 @@ export default function ProfileExperience({open,username,onClose,onEdit,onFollow
      {tab==="about"&&<div className="profile2-about"><h3>About {profile.name.split(" ")[0]}</h3><p>{profile.bio||"This creator hasn't added a bio yet."}</p><div><span>Education</span><strong>{[profile.course,profile.college].filter(Boolean).join(" · ")||"Not added"}</strong></div><div><span>Graduation</span><strong>{profile.graduation_year||"Not added"}</strong></div><div><span>On SOCIALX since</span><strong>{new Date(profile.joined_at).toLocaleDateString(undefined,{month:"long",year:"numeric"})}</strong></div></div>}
     </div>
    </>}
-  </section>
- </div>;
+  </section>;
 }
