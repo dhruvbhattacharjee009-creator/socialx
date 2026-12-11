@@ -87,6 +87,26 @@ export const likes = pgTable("likes", {
   index("likes_post_idx").on(table.postId),
 ]);
 
+export const savedPosts = pgTable("saved_posts", {
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.userId, table.postId] }),
+  index("saved_posts_user_created_idx").on(table.userId, table.createdAt),
+]);
+
+export const postReposts = pgTable("post_reposts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
+  note: varchar("note", { length: 500 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("post_reposts_user_post_unique").on(table.userId, table.postId),
+  index("post_reposts_post_created_idx").on(table.postId, table.createdAt),
+]);
+
 export const comments = pgTable("comments", {
   id: uuid("id").defaultRandom().primaryKey(),
   postId: uuid("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
