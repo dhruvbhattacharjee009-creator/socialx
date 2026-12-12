@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#f5f2e9",
     categories: ["social", "education", "productivity"],
     icons: [
-      { src: "/icons/socialx.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }
+      { src: "/icons/socialx.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }
     ]
   };
 }
