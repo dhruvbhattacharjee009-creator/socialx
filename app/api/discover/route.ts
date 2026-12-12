@@ -16,7 +16,7 @@ export async function GET() {
         END AS is_following
       FROM profiles p JOIN users u ON u.id = p.user_id
       WHERE p.is_discoverable = true AND (${user?.id ?? null}::text IS NULL OR (u.id <> ${user?.id ?? null} AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE (b.blocker_id=${user?.id ?? null} AND b.blocked_id=u.id) OR (b.blocker_id=u.id AND b.blocked_id=${user?.id ?? null}))))
-      ORDER BY followers DESC, p.created_at DESC LIMIT 20
+      ORDER BY p.created_at DESC, followers DESC LIMIT 100
     `;
     return NextResponse.json({ members: rows });
   } catch {
