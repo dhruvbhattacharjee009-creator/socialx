@@ -644,3 +644,19 @@ h1{color:#292d25}h1 span,.eyebrow{color:#55734a}
 :root[data-socialx-theme] .connection-identity>span{background:var(--panel2);color:var(--lime)}
 :root[data-socialx-theme] .settings-panel input,:root[data-socialx-theme] .settings-panel select,:root[data-socialx-theme] .settings-panel textarea{color:var(--text)}
 @media(max-width:650px){.connections-backdrop{padding:0;align-items:end}.connections-panel{width:100%;max-height:86dvh;border-radius:20px 20px 0 0;padding:18px 15px calc(18px + env(safe-area-inset-bottom))}.connection-message{padding:8px}.profile2-actions{flex-wrap:wrap}}
+
+
+/* Extend theme tokens across overlays, forms and interactive surfaces */
+:root[data-socialx-theme] .composer-modal,:root[data-socialx-theme] .profile-modal,:root[data-socialx-theme] .auth-modal,:root[data-socialx-theme] .moment-modal,:root[data-socialx-theme] .repost-modal,:root[data-socialx-theme] .create-hub-modal,:root[data-socialx-theme] .saved-posts-modal{background:var(--panel);color:var(--text);border-color:var(--line)}
+:root[data-socialx-theme] .composer-modal h2,:root[data-socialx-theme] .composer-modal h3,:root[data-socialx-theme] .composer-modal label,:root[data-socialx-theme] .profile-modal h2{color:var(--text)}
+:root[data-socialx-theme] .composer-modal input,:root[data-socialx-theme] .composer-modal textarea,:root[data-socialx-theme] .composer-modal select,:root[data-socialx-theme] .profile-modal input,:root[data-socialx-theme] .profile-modal textarea,:root[data-socialx-theme] .profile-modal select{background:var(--panel2);border-color:var(--line);color:var(--text)}
+:root[data-socialx-theme] .circle-create-card,:root[data-socialx-theme] .explore-person,:root[data-socialx-theme] .explore-project,:root[data-socialx-theme] .explore-circle,:root[data-socialx-theme] .profile2-about,:root[data-socialx-theme] .profile2-project{background:var(--panel2);border-color:var(--line);color:var(--text)}
+:root[data-socialx-theme] .explore-header h2,:root[data-socialx-theme] .explore-person-info strong,:root[data-socialx-theme] .explore-project h3,:root[data-socialx-theme] .explore-circle h3{color:var(--text)}
+:root[data-socialx-theme] .explore-header p,:root[data-socialx-theme] .explore-person-info p,:root[data-socialx-theme] .explore-person-info small,:root[data-socialx-theme] .explore-project p,:root[data-socialx-theme] .explore-circle p{color:var(--muted)}
+:root[data-socialx-theme] .explore-search{background:var(--panel2);border-color:var(--line);color:var(--muted)}
+:root[data-socialx-theme] .explore-search input{color:var(--text)}
+:root[data-socialx-theme] .explore-tabs,:root[data-socialx-theme] .explore-filter-row{border-color:var(--line)}
+:root[data-socialx-theme] .explore-tabs button,:root[data-socialx-theme] .explore-filter-row button{color:var(--muted)}
+:root[data-socialx-theme] .explore-tabs button.selected,:root[data-socialx-theme] .explore-filter-row button.active{background:var(--panel2);color:var(--lime)}
+:root[data-socialx-theme] .settings-panel .icon-button{background:var(--panel2);border-color:var(--line);color:var(--text)}
+:root[data-socialx-theme] .settings-panel .blocked-member-row{background:var(--panel2);border-color:var(--line)}
