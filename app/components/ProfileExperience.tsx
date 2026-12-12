@@ -10,7 +10,7 @@ type ProfileData = {
 type ProfilePost={id:string;content:string;media_url:string|null;media_type:string|null;created_at:string};
 type ProfileProject={id:string;title:string;summary:string;category:string;status:string;looking_for:string|null;created_at:string;update_count:number};
 
-export default function ProfileExperience({open,username,onClose,onEdit,onFollow,onMessage,onViewProfile,onRequireAuth,signedIn,theme,onThemeChange}:{open:boolean;username:string;onClose:()=>void;onEdit:()=>void;onFollow:(id:string)=>void;onMessage:(member:any)=>void;onViewProfile:(username:string)=>void;onRequireAuth:()=>void;signedIn:boolean;theme:string;onThemeChange:(theme:string)=>void}){
+export default function ProfileExperience({open,username,onClose,onEdit,onFollow,onMessage,onViewProfile,onRequireAuth,signedIn,theme,onThemeChange,onOpenSettings}:{open:boolean;username:string;onClose:()=>void;onEdit:()=>void;onFollow:(id:string)=>void;onMessage:(member:any)=>void;onViewProfile:(username:string)=>void;onRequireAuth:()=>void;signedIn:boolean;theme:string;onThemeChange:(theme:string)=>void;onOpenSettings:()=>void}){
  const [profile,setProfile]=useState<ProfileData|null>(null);
  const [posts,setPosts]=useState<ProfilePost[]>([]);
  const [projects,setProjects]=useState<ProfileProject[]>([]);
@@ -25,7 +25,7 @@ export default function ProfileExperience({open,username,onClose,onEdit,onFollow
  async function loadConnections(type:"followers"|"following"){if(!profile)return;setConnectionType(type);setConnectionsLoading(true);setConnectionQuery("");try{const r=await fetch("/api/users/"+encodeURIComponent(profile.id)+"/connections?type="+type,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load connections.");setConnections(d.members||[])}catch(e){setConnections([]);setError(e instanceof Error?e.message:"Unable to load connections.")}finally{setConnectionsLoading(false)}}
  if(!open)return null;
  return <section className="profile2-shell profile-tab-page">
-   <header className="profile2-topbar"><span>THE PERSON BEHIND THE PROGRESS</span><div className="theme-quick profile-theme-picker"><span>THEME</span>{["paper","midnight","mint","focus","sunset","ocean"].map(t=><button key={t} className={theme===t?"chosen":""} aria-label={"Use "+t+" theme"} title={t} onClick={()=>onThemeChange(t)}><i/></button>)}</div></header>
+   <header className="profile2-topbar"><span>THE PERSON BEHIND THE PROGRESS</span><div className="profile-topbar-actions"><button className="profile-settings-shortcut" onClick={onOpenSettings}>⚙ Settings</button><div className="theme-quick profile-theme-picker"><span>THEME</span>{["paper","midnight","mint","focus","sunset","ocean"].map(t=><button key={t} className={theme===t?"chosen":""} aria-label={"Use "+t+" theme"} title={t} onClick={()=>onThemeChange(t)}><i/></button>)}</div></div></header>
    {loading&&!profile&&<div className="profile2-loading">Building your profile space…</div>}
    {error&&<div className="profile2-error">{error}</div>}
    {profile&&<>
