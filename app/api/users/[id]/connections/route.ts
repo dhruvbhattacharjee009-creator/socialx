@@ -11,6 +11,14 @@ export async function GET(request: Request, { params }: Context) {
     const viewer = await getSessionUser();
     const type = new URL(request.url).searchParams.get("type") === "following" ? "following" : "followers";
     const sql = neon(process.env.DATABASE_URL!);
+    const owner = await sql`SELECT u.id,p.is_discoverable FROM users u JOIN profiles p ON p.user_id=u.id WHERE u.id=${id} LIMIT 1`;
+    if (!owner.length || (!owner[0].is_discoverable && owner[0].id !== viewer?.id)) {
+      return NextResponse.json({ error: "This member's connections are not available." }, { status: 404 });
+    }
+    if (viewer && viewer.id !== id) {
+      const blocked = await sql`SELECT 1 FROM user_blocks WHERE (blocker_id=${viewer.id} AND blocked_id=${id}) OR (blocker_id=${id} AND blocked_id=${viewer.id}) LIMIT 1`;
+      if (blocked.length) return NextResponse.json({ error: "This member's connections are not available." }, { status: 404 });
+    }
     const rows = type === "following"
       ? await sql`
           SELECT u.id,u.name,p.username,p.headline,p.college,
