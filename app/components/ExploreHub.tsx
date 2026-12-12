@@ -6,7 +6,7 @@ type Member = { id:string; name:string; username:string; headline:string|null; c
 type Project = { id:string; title:string; summary:string; category:string; status:string; looking_for:string|null; owner_name:string; owner_handle:string; is_owner:boolean; update_count:number };
 type Circle = { id:string; name:string; slug:string; description:string|null; creator_name:string; member_count:number; is_member:boolean };
 
-export default function ExploreHub({open,onClose,members,projects,circles,onFollow,onMessage,onViewProfile,onProject,onRefreshCircles,signedIn,onRequireAuth}:{
+export default function ExploreHub({open,onClose,members,projects,circles,onFollow,onMessage,onViewProfile,onProject,onJoin,onRefreshCircles,signedIn,onRequireAuth}:{
  open:boolean; onClose:()=>void; members:Member[]; projects:Project[]; circles:Circle[];
  onFollow:(member:Member)=>void; onMessage:(member:Member)=>void; onViewProfile:(username:string)=>void; onProject:(project:Project)=>void;
  onJoin:(circle:Circle)=>void; onRefreshCircles:()=>void; signedIn:boolean; onRequireAuth:()=>void;
