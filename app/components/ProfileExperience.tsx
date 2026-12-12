@@ -16,9 +16,14 @@ export default function ProfileExperience({open,username,onClose,onEdit,onFollow
  const [projects,setProjects]=useState<ProfileProject[]>([]);
  const [tab,setTab]=useState<"posts"|"projects"|"about">("posts");
  const [loading,setLoading]=useState(false);
- const [error,setError]=useState("");\n const [connections,setConnections]=useState<any[]>([]);\n const [connectionType,setConnectionType]=useState<"followers"|"following"|null>(null);\n const [connectionsLoading,setConnectionsLoading]=useState(false);\n const [connectionQuery,setConnectionQuery]=useState("");
+ const [error,setError]=useState("");
+ const [connections,setConnections]=useState<any[]>([]);
+ const [connectionType,setConnectionType]=useState<"followers"|"following"|null>(null);
+ const [connectionsLoading,setConnectionsLoading]=useState(false);
+ const [connectionQuery,setConnectionQuery]=useState("");
  useEffect(()=>{if(!open||!username)return;let live=true;setLoading(true);setError("");setTab("posts");setConnectionType(null);fetch("/api/profile/"+encodeURIComponent(username),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Profile unavailable");if(live){setProfile(d.profile);setPosts(d.posts||[]);setProjects(d.projects||[])}}).catch(e=>{if(live)setError(e instanceof Error?e.message:"Unable to load profile.")}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[open,username]);
- async function loadConnections(type:"followers"|"following"){if(!profile)return;setConnectionType(type);setConnectionsLoading(true);setConnectionQuery("");try{const r=await fetch("/api/users/"+encodeURIComponent(profile.id)+"/connections?type="+type,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load connections.");setConnections(d.members||[])}catch(e){setConnections([]);setError(e instanceof Error?e.message:"Unable to load connections.")}finally{setConnectionsLoading(false)}}\n if(!open)return null;
+ async function loadConnections(type:"followers"|"following"){if(!profile)return;setConnectionType(type);setConnectionsLoading(true);setConnectionQuery("");try{const r=await fetch("/api/users/"+encodeURIComponent(profile.id)+"/connections?type="+type,{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load connections.");setConnections(d.members||[])}catch(e){setConnections([]);setError(e instanceof Error?e.message:"Unable to load connections.")}finally{setConnectionsLoading(false)}}
+ if(!open)return null;
  return <section className="profile2-shell profile-tab-page">
    <header className="profile2-topbar"><span>THE PERSON BEHIND THE PROGRESS</span><div className="theme-quick profile-theme-picker"><span>THEME</span>{["paper","midnight","mint","focus","sunset","ocean"].map(t=><button key={t} className={theme===t?"chosen":""} aria-label={"Use "+t+" theme"} title={t} onClick={()=>onThemeChange(t)}><i/></button>)}</div></header>
    {loading&&!profile&&<div className="profile2-loading">Building your profile space…</div>}
