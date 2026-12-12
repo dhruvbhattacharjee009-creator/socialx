@@ -664,3 +664,5 @@ h1{color:#292d25}h1 span,.eyebrow{color:#55734a}
 
 .settings-save-inline{margin-top:10px;padding:9px 12px;border:0;border-radius:9px;background:var(--lime);color:#14200d;font-size:10px;font-weight:800;cursor:pointer}
 :root[data-socialx-theme] .settings-save-inline{background:var(--lime);color:var(--bg)}
+
+.profile-topbar-actions{display:flex;align-items:center;gap:12px}.profile-topbar-actions .profile-theme-picker{margin:0;padding:0;border:0}.profile-settings-shortcut{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font-size:11px;font-weight:650;white-space:nowrap}@media(max-width:520px){.profile2-topbar{padding:0 12px}.profile-topbar-actions{gap:7px}.profile-topbar-actions .theme-quick>span{display:none}.profile-topbar-actions .theme-quick{gap:4px}.profile-topbar-actions .theme-quick button{width:19px;height:19px}.profile-settings-shortcut{padding:7px 8px;font-size:10px}}
