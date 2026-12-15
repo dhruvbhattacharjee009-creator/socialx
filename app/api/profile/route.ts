@@ -11,7 +11,7 @@ export async function GET() {
     const sql = neon(process.env.DATABASE_URL!);
     await sql`
       INSERT INTO profiles (user_id, username, is_discoverable)
-      VALUES (${user.id}, 'member_' || left(replace(${user.id}, '-', ''), 20), true)
+      VALUES (${user.id}, 'member_' || left(replace(${user.id}, '-', ''), 17), true)
       ON CONFLICT (user_id) DO NOTHING
     `;
     const rows = await sql`
