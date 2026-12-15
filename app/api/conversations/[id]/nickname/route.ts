@@ -5,7 +5,7 @@ import { getSessionUser } from "@/lib/auth";
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 
-async function ensureTable(sql: ReturnType<typeof neon>) {
+async function ensureTable(sql: any) {
   await sql`
     CREATE TABLE IF NOT EXISTS conversation_member_nicknames (
       owner_user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
