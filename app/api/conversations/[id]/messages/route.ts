@@ -12,7 +12,6 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     if (!membership.length) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
     const blocked = await sql`SELECT 1 FROM conversations c JOIN conversation_members other ON other.conversation_id=c.id AND other.user_id<>${user.id} JOIN user_blocks b ON (b.blocker_id=${user.id} AND b.blocked_id=other.user_id) OR (b.blocker_id=other.user_id AND b.blocked_id=${user.id}) WHERE c.id=${id}::uuid AND c.type='direct' LIMIT 1`;
     if (blocked.length) return NextResponse.json({ error: "Messaging is unavailable for this conversation." }, { status: 403 });
-    await sql`DELETE FROM messages WHERE conversation_id=${id}::uuid AND expires_at <= now()`;
     await sql`UPDATE conversation_members SET last_read_at=now() WHERE conversation_id=${id}::uuid AND user_id=${user.id}`;
     const rows = await sql`
       SELECT m.id,m.content,m.created_at,m.expires_at,m.sender_id,u.name AS sender_name,p.avatar_url AS sender_avatar_url,
@@ -45,8 +44,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if (blocked.length) return NextResponse.json({ error: "Messaging is unavailable for this conversation." }, { status: 403 });
     const rows = await sql`INSERT INTO messages (conversation_id,sender_id,content) VALUES (${id}::uuid,${user.id},${content}) RETURNING id,content,created_at,expires_at,sender_id`;
     await sql`UPDATE conversations SET updated_at=now() WHERE id=${id}::uuid`;
-    const recipients = await sql`SELECT user_id FROM conversation_members WHERE conversation_id=${id}::uuid AND user_id<>${user.id}`;
-    for (const recipient of recipients) await sql`INSERT INTO notifications (recipient_id,actor_id,type,entity_id) VALUES (${recipient.user_id},${user.id},'message',${id}::uuid)`;
+    await sql`INSERT INTO notifications (recipient_id,actor_id,type,entity_id)
+      SELECT user_id,${user.id},'message',${id}::uuid
+      FROM conversation_members WHERE conversation_id=${id}::uuid AND user_id<>${user.id}`;
     return NextResponse.json({ message: rows[0] }, { status: 201 });
   } catch { return NextResponse.json({ error: "Unable to send message." }, { status: 400 }); }
 }
