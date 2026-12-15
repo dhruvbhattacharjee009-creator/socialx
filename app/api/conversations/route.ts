@@ -12,7 +12,7 @@ export async function GET() {
       SELECT c.id, c.type, c.title, c.updated_at,
         (SELECT m.content FROM messages m WHERE m.conversation_id=c.id AND m.expires_at > now() ORDER BY m.created_at DESC LIMIT 1) AS last_message,
         (SELECT m.created_at FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message_at,
-        (SELECT json_agg(json_build_object('id',u.id,'name',u.name,'username',p.username,'nickname',(SELECT n.nickname FROM conversation_member_nicknames n WHERE n.owner_user_id=${user.id} AND n.conversation_id=c.id AND n.member_user_id=u.id LIMIT 1)))
+        (SELECT json_agg(json_build_object('id',u.id,'name',u.name,'username',p.username,'avatar_url',p.avatar_url,'nickname',(SELECT n.nickname FROM conversation_member_nicknames n WHERE n.owner_user_id=${user.id} AND n.conversation_id=c.id AND n.member_user_id=u.id LIMIT 1)))
           FROM conversation_members cm JOIN users u ON u.id=cm.user_id
           LEFT JOIN profiles p ON p.user_id=u.id
           WHERE cm.conversation_id=c.id AND cm.user_id <> ${user.id}) AS participants
