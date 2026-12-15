@@ -5,8 +5,6 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   try {
     const sql = neon(process.env.DATABASE_URL!);
-    await sql`CREATE TABLE IF NOT EXISTS post_reposts (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE, post_id uuid NOT NULL REFERENCES posts(id) ON DELETE CASCADE, note varchar(500), created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(user_id, post_id))`;
-    await sql`CREATE TABLE IF NOT EXISTS saved_posts (user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE, post_id uuid NOT NULL REFERENCES posts(id) ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id, post_id))`;
     const user = await getSessionUser();
     const feedMode = new URL(request.url).searchParams.get("feed") === "following" ? "following" : "discover";
     const rows = await sql`
