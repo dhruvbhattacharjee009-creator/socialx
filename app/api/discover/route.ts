@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     `;
 
     const rows = await sql`
-      SELECT u.id, u.name, p.username, p.headline, p.college,
+      SELECT u.id, u.name, p.username, p.headline, p.college, p.avatar_url,
         (SELECT COUNT(*)::int FROM follows f WHERE f.following_id = u.id) AS followers,
         CASE WHEN ${user?.id ?? null}::text IS NULL THEN false
           ELSE EXISTS (SELECT 1 FROM follows mine WHERE mine.follower_id = ${user?.id ?? null} AND mine.following_id = u.id)
