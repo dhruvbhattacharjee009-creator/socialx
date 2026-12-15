@@ -7,7 +7,6 @@ export async function GET() {
     const user = await getSessionUser();
     if (!user) return NextResponse.json({ error: "Sign in to view messages." }, { status: 401 });
     const sql = neon(process.env.DATABASE_URL!);
-    await sql`CREATE TABLE IF NOT EXISTS conversation_member_nicknames (owner_user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE, conversation_id uuid NOT NULL REFERENCES conversations(id) ON DELETE CASCADE, member_user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE, nickname varchar(40) NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (owner_user_id, conversation_id, member_user_id))`;
     const rows = await sql`
       SELECT c.id, c.type, c.title, c.updated_at,
         (SELECT m.content FROM messages m WHERE m.conversation_id=c.id AND m.expires_at > now() ORDER BY m.created_at DESC LIMIT 1) AS last_message,
