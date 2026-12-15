@@ -695,3 +695,26 @@ img,video{max-width:100%;height:auto}
  html{scroll-behavior:auto}
  .post-card{animation:none!important}
 }
+
+
+/* DM 3.1 — real profile photos and cleaner chat rhythm */
+.dm-person-avatar,.dm-conversation-avatar,.dm-chat-avatar,.chat-message-avatar{overflow:hidden;display:grid;place-items:center;flex:none}
+.dm-person-avatar img,.dm-conversation-avatar img,.dm-chat-avatar img,.chat-message-avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.dm-person-avatar{border-radius:50%}
+.dm-v3-inbox .dm-conversation-avatar{border-radius:50%;overflow:hidden}
+.dm-v3-chat .dm-chat-avatar{overflow:hidden}
+.chat-message-row{display:flex;align-items:flex-end;gap:8px;max-width:100%;align-self:flex-start}
+.chat-message-row.mine{align-self:flex-end;justify-content:flex-end}
+.chat-message-row .chat-bubble{min-width:0}
+.chat-message-avatar{width:27px;height:27px;border-radius:50%;background:#e0e9d9;color:#45613e;font-size:10px;font-weight:750;border:1px solid #e3ddcf}
+.dm-v3-stream{display:flex;flex-direction:column;gap:13px}
+.dm-v3-stream .chat-message-row{width:100%}
+.dm-v3-stream .chat-message-row.mine{margin-left:auto}
+.dm-v3-stream .chat-bubble{max-width:min(78%,430px)}
+.dm-v3-stream .chat-message-row .chat-bubble{max-width:min(78%,430px)}
+@media(max-width:720px){
+ .dm-v3-chat{padding:11px}
+ .dm-v3-stream{padding:14px 2px}
+ .chat-message-avatar{width:25px;height:25px}
+ .dm-v3-stream .chat-bubble{max-width:84%}
+}
