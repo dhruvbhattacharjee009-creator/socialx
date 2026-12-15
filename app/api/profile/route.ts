@@ -9,6 +9,11 @@ export async function GET() {
     const user = await getSessionUser();
     if (!user) return NextResponse.json({ error: "Sign in to view your profile." }, { status: 401 });
     const sql = neon(process.env.DATABASE_URL!);
+    await sql`
+      INSERT INTO profiles (user_id, username, is_discoverable)
+      VALUES (${user.id}, 'member_' || left(replace(${user.id}, '-', ''), 20), true)
+      ON CONFLICT (user_id) DO NOTHING
+    `;
     const rows = await sql`
       SELECT username, headline, bio, college, course, graduation_year, avatar_url, cover_url, website_url, is_discoverable
       FROM profiles WHERE user_id = ${user.id} LIMIT 1
