@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     // non-identifying handle so every registered member can be discovered.
     await sql`
       INSERT INTO profiles (user_id, username, is_discoverable)
-      SELECT u.id, 'member_' || left(replace(u.id, '-', ''), 20), true
+      SELECT u.id, 'member_' || left(replace(u.id, '-', ''), 17), true
       FROM users u
       WHERE NOT EXISTS (SELECT 1 FROM profiles p WHERE p.user_id = u.id)
       ON CONFLICT DO NOTHING
