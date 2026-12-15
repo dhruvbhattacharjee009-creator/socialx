@@ -20,7 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ use
         CASE WHEN ${viewer?.id ?? null}::text IS NULL THEN false
           ELSE EXISTS(SELECT 1 FROM follows mine WHERE mine.follower_id=${viewer?.id ?? null} AND mine.following_id=u.id) END AS is_following,
         (u.id = ${viewer?.id ?? null}) AS is_self
-      FROM profiles p JOIN users u ON u.id=p.user_id
+      FROM users u JOIN profiles p ON u.id=p.user_id
       WHERE p.username=${username} AND (p.is_discoverable=true OR u.id=${viewer?.id ?? null})
       LIMIT 1
     `;
