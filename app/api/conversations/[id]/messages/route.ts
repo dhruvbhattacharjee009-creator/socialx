@@ -15,7 +15,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     await sql`DELETE FROM messages WHERE conversation_id=${id}::uuid AND expires_at <= now()`;
     await sql`UPDATE conversation_members SET last_read_at=now() WHERE conversation_id=${id}::uuid AND user_id=${user.id}`;
     const rows = await sql`
-      SELECT m.id,m.content,m.created_at,m.expires_at,m.sender_id,u.name AS sender_name,
+      SELECT m.id,m.content,m.created_at,m.expires_at,m.sender_id,u.name AS sender_name,p.avatar_url AS sender_avatar_url,
         COALESCE(p.username,split_part(u.email,'@',1)) AS sender_handle,
         CASE WHEN m.sender_id=${user.id} THEN EXISTS (
           SELECT 1 FROM conversation_members cm JOIN users reader ON reader.id=cm.user_id
