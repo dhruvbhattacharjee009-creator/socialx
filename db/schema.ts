@@ -184,7 +184,18 @@ export const notifications = pgTable("notifications", {
 ]);
 
 
-export const passwordResetTokens = pgTable("password_reset_tokens", {\n  id: uuid("id").defaultRandom().primaryKey(),\n  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),\n  tokenHash: varchar("token_hash", { length: 64 }).notNull(),\n  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),\n  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),\n}, (table) => [uniqueIndex("password_reset_tokens_hash_unique").on(table.tokenHash), index("password_reset_tokens_user_idx").on(table.userId)]);\n\nexport const userBlocks = pgTable("user_blocks", {
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("password_reset_tokens_hash_unique").on(table.tokenHash),
+  index("password_reset_tokens_user_idx").on(table.userId),
+]);
+
+export const userBlocks = pgTable("user_blocks", {
   blockerId: text("blocker_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   blockedId: text("blocked_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
