@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { ImagePlus, Palette, X, Check, Sparkles, Eye, MessageCircle } from "lucide-react";
+import { ImagePlus, Palette, X, Check, Sparkles, Eye } from "lucide-react";
 
 type Props = {
   conversationId: string;
@@ -61,6 +61,7 @@ export default function ChatThemeExperience({ conversationId, onQuickEmoji, chil
   const [hasWallpaper, setHasWallpaper] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [notice, setNotice] = useState("");
+  const [hydrated, setHydrated] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const storageKey = useMemo(() => "socialx-chat-theme:" + conversationId, [conversationId]);
   const theme = THEMES.find(item => item.id === themeId) || THEMES[0];
