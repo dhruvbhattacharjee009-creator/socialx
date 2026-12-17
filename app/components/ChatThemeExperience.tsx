@@ -61,29 +61,44 @@ export default function ChatThemeExperience({ conversationId, onQuickEmoji, chil
   const [hasWallpaper, setHasWallpaper] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [notice, setNotice] = useState("");
-  const [hydrated, setHydrated] = useState(false);
+  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const storageKey = useMemo(() => "socialx-chat-theme:" + conversationId, [conversationId]);
   const theme = THEMES.find(item => item.id === themeId) || THEMES[0];
 
   useEffect(() => {
+    let cancelled = false;
+    let activeUrl = "";
+    setHydratedKey(null);
+    setWallpaperUrl("");
+    setHasWallpaper(false);
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
-      if (saved.themeId && THEMES.some(item => item.id === saved.themeId)) setThemeId(saved.themeId);
-      if (saved.fit === "cover" || saved.fit === "contain") setFit(saved.fit);
-    } catch {}
-    setHydrated(true);
-    let activeUrl = "";
+      setThemeId(saved.themeId && THEMES.some(item => item.id === saved.themeId) ? saved.themeId : "arc");
+      setFit(saved.fit === "cover" || saved.fit === "contain" ? saved.fit : "contain");
+    } catch {
+      setThemeId("arc");
+      setFit("contain");
+    }
     readWallpaper(conversationId).then(blob => {
-      if (blob) { activeUrl = URL.createObjectURL(blob); setWallpaperUrl(activeUrl); setHasWallpaper(true); }
+      if (!blob || cancelled) return;
+      const nextUrl = URL.createObjectURL(blob);
+      if (cancelled) { URL.revokeObjectURL(nextUrl); return; }
+      activeUrl = nextUrl;
+      setWallpaperUrl(nextUrl);
+      setHasWallpaper(true);
     }).catch(() => {});
-    return () => { if (activeUrl) URL.revokeObjectURL(activeUrl); };
+    setHydratedKey(storageKey);
+    return () => {
+      cancelled = true;
+      if (activeUrl) URL.revokeObjectURL(activeUrl);
+    };
   }, [conversationId, storageKey]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (hydratedKey !== storageKey) return;
     try { localStorage.setItem(storageKey, JSON.stringify({ themeId, fit })); } catch {}
-  }, [storageKey, themeId, fit, hydrated]);
+  }, [storageKey, themeId, fit, hydratedKey]);
 
   async function chooseWallpaper(file?: File) {
     if (!file) return;
