@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import "./chat-themes.css";
 import { ImagePlus, Palette, X, Check, Sparkles, Eye, MessageCircle } from "lucide-react";
 
 type Props = {
   conversationId: string;
   onQuickEmoji?: (emoji: string) => void;
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 type Theme = { id: string; name: string; description: string; background: string; accent: string; ink: string };
@@ -110,7 +112,7 @@ export default function ChatThemeExperience({ conversationId, onQuickEmoji, chil
     } catch { setNotice("Couldn't remove the wallpaper."); }
   }
 
-  const surfaceStyle: React.CSSProperties = {
+  const surfaceStyle: CSSProperties = {
     backgroundColor: "#101729",
     backgroundImage: !focusMode && wallpaperUrl ? "linear-gradient(#07101b55,#07101b55),url(" + JSON.stringify(wallpaperUrl) + ")" : !focusMode ? theme.background : "none",
     backgroundSize: wallpaperUrl && !focusMode ? fit : "cover",
@@ -119,7 +121,7 @@ export default function ChatThemeExperience({ conversationId, onQuickEmoji, chil
     color: theme.ink,
   };
 
-  return <div className="sx-chat-theme-experience" style={{ "--sx-chat-accent": theme.accent } as React.CSSProperties}>
+  return <div className="sx-chat-theme-experience" style={{ "--sx-chat-accent": theme.accent } as CSSProperties}>
     <div className="sx-chat-tools">
       <div className="sx-chat-tools-left"><span className="sx-chat-live-dot"/><span>YOUR CHAT SPACE</span></div>
       <div className="sx-chat-tools-actions">
@@ -132,7 +134,7 @@ export default function ChatThemeExperience({ conversationId, onQuickEmoji, chil
     </div>
     {open && <section className="sx-chat-theme-panel">
       <div className="sx-chat-theme-panel-head"><div><strong>Make this chat yours</strong><small>Theme settings are saved separately for each conversation.</small></div><button type="button" onClick={() => setOpen(false)} aria-label="Close themes"><X size={17}/></button></div>
-      <div className="sx-chat-theme-grid">{THEMES.map(item => <button key={item.id} type="button" className={"sx-chat-theme-choice " + (themeId === item.id && !hasWallpaper ? "selected" : "")} onClick={() => {setThemeId(item.id);setHasWallpaper(false);setWallpaperUrl(old => {if(old) URL.revokeObjectURL(old);return "";});}}><span style={{background:item.background}}/><strong>{item.name}</strong><small>{item.description}</small>{themeId === item.id && !hasWallpaper && <Check size={14}/>}</button>)}</div>
+      <div className="sx-chat-theme-grid">{THEMES.map(item => <button key={item.id} type="button" className={"sx-chat-theme-choice " + (themeId === item.id && !hasWallpaper ? "selected" : "")} onClick={() => {setThemeId(item.id);clearWallpaper();}}><span style={{background:item.background}}/><strong>{item.name}</strong><small>{item.description}</small>{themeId === item.id && !hasWallpaper && <Check size={14}/>}</button>)}</div>
       <div className="sx-chat-wallpaper-row"><div><strong>Use your own wallpaper</strong><small>Choose a movie wallpaper you are authorized to use. Original file stays on this device.</small></div><button type="button" onClick={() => inputRef.current?.click()}><ImagePlus size={15}/> Upload</button><input ref={inputRef} type="file" accept="image/*" hidden onChange={e => {chooseWallpaper(e.target.files?.[0]);e.currentTarget.value="";}}/></div>
       {hasWallpaper && <div className="sx-chat-wallpaper-controls"><label>Image display<select value={fit} onChange={e => setFit(e.target.value as "contain" | "cover")}><option value="contain">Fit — show full artwork</option><option value="cover">Fill — crop edges</option></select></label><button type="button" onClick={clearWallpaper}>Remove wallpaper</button></div>}
       {notice && <p className="sx-chat-theme-notice">{notice}</p>}
