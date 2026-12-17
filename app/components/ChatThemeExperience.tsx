@@ -72,6 +72,7 @@ export default function ChatThemeExperience({ conversationId, onQuickEmoji, chil
       if (saved.themeId && THEMES.some(item => item.id === saved.themeId)) setThemeId(saved.themeId);
       if (saved.fit === "cover" || saved.fit === "contain") setFit(saved.fit);
     } catch {}
+    setHydrated(true);
     let activeUrl = "";
     readWallpaper(conversationId).then(blob => {
       if (blob) { activeUrl = URL.createObjectURL(blob); setWallpaperUrl(activeUrl); setHasWallpaper(true); }
@@ -80,8 +81,9 @@ export default function ChatThemeExperience({ conversationId, onQuickEmoji, chil
   }, [conversationId, storageKey]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try { localStorage.setItem(storageKey, JSON.stringify({ themeId, fit })); } catch {}
-  }, [storageKey, themeId, fit]);
+  }, [storageKey, themeId, fit, hydrated]);
 
   async function chooseWallpaper(file?: File) {
     if (!file) return;
