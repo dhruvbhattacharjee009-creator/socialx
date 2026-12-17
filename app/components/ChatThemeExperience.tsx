@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import "./chat-themes.css";
 import { ImagePlus, Palette, X, Check, Sparkles, Eye, MessageCircle } from "lucide-react";
 
 type Props = {
