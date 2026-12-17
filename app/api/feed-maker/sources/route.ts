@@ -18,7 +18,7 @@ async function hackerNews(): Promise<Story[]> {
       return { id: `hn-${id}`, title: String(item.title).slice(0, 240), url: String(item.url), source: "Hacker News", description: `Community discussion with ${Number(item.descendants || 0)} comments and ${Number(item.score || 0)} points.`, publishedAt: item.time ? new Date(item.time * 1000).toISOString() : undefined, score: Number(item.score || 0), topic: "Technology" } satisfies Story;
     } catch { return null; }
   }));
-  return items.filter((x): x is Story => Boolean(x));
+  return items.filter((item): item is NonNullable<typeof item> => item !== null) as Story[];
 }
 
 async function githubProjects(): Promise<Story[]> {
