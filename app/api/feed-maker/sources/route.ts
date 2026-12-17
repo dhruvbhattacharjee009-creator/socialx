@@ -5,6 +5,16 @@ export const revalidate = 600;
 
 type Story = { id: string; title: string; url: string; source: string; description: string; publishedAt?: string; score?: number; topic: string };
 
+function safeHttpUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 async function hackerNews(): Promise<Story[]> {
   const idsResponse = await fetch("https://hacker-news.firebaseio.com/v0/topstories.json", { next: { revalidate: 600 }, signal: AbortSignal.timeout(8000) });
   if (!idsResponse.ok) throw new Error("Hacker News unavailable");
@@ -14,8 +24,8 @@ async function hackerNews(): Promise<Story[]> {
       const response = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, { next: { revalidate: 600 }, signal: AbortSignal.timeout(6000) });
       if (!response.ok) return null;
       const item = await response.json();
-      if (!item?.title || !item?.url || item.dead || item.deleted) return null;
-      return { id: `hn-${id}`, title: String(item.title).slice(0, 240), url: String(item.url), source: "Hacker News", description: `Community discussion with ${Number(item.descendants || 0)} comments and ${Number(item.score || 0)} points.`, publishedAt: item.time ? new Date(item.time * 1000).toISOString() : undefined, score: Number(item.score || 0), topic: "Technology" } satisfies Story;
+      const safeUrl = safeHttpUrl(item?.url);\n      if (!item?.title || !safeUrl || item.dead || item.deleted) return null;
+      return { id: `hn-${id}`, title: String(item.title).slice(0, 240), url: safeUrl, source: "Hacker News", description: `Community discussion with ${Number(item.descendants || 0)} comments and ${Number(item.score || 0)} points.`, publishedAt: item.time ? new Date(item.time * 1000).toISOString() : undefined, score: Number(item.score || 0), topic: "Technology" } satisfies Story;
     } catch { return null; }
   }));
   return items.filter((item): item is NonNullable<typeof item> => item !== null) as Story[];
