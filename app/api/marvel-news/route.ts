@@ -29,7 +29,7 @@ async function fetchCategory(category: Exclude<Category,"All">): Promise<Story[]
   const response = await fetch(url, { headers: { "User-Agent": "SOCIALX-Marvel-News/1.0", Accept: "application/rss+xml, application/xml, text/xml" }, next: { revalidate: 600 }, signal: AbortSignal.timeout(9000) });
   if (!response.ok) throw new Error("News feed unavailable ("+response.status+")");
   const xml = await response.text();
-  return [...xml.matchAll(/<item(?:\\s[^>]*)?>([\\s\\S]*?)<\\/item>/gi)].slice(0,12).map((match,index) => {
+  return [...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)].slice(0,12).map((match,index) => {
     const block = match[1], title = tag(block,"title"), link = safeUrl(tag(block,"link")), source = tag(block,"source") || "Google News";
     const dateText = tag(block,"pubDate"), parsedDate = dateText ? new Date(dateText) : null;
     if (!title || !link) return null;
