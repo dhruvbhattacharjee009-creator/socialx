@@ -1384,7 +1384,7 @@ body{
 :root[data-mobile-device] .welcome-row{padding:19px 16px;min-height:142px;border-radius:21px}
 :root[data-mobile-device] .welcome-row h1{font-size:clamp(33px,9vw,43px);letter-spacing:-2px}
 :root[data-mobile-device] .welcome-sub{font-size:11px}
-:root[data-mobile-device] .mobile-bottom-nav{left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));height:70px;border-radius:20px}
+:root[data-mobile-device] .mobile-bottom-nav{position:fixed;z-index:12;left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));height:70px;padding:8px 10px;display:flex;align-items:center;justify-content:space-around;border-radius:20px}
 :root[data-mobile-device] .post-card{border-radius:18px;padding:15px}
 :root[data-mobile-device] .fm-backdrop{padding:0;place-items:end center}
 :root[data-mobile-device] .fm-shell{max-height:96dvh;border-radius:22px 22px 0 0}
