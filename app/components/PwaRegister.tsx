@@ -12,6 +12,16 @@ export default function PwaRegister() {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
+    // Keep narrow Android phones in the mobile layout if the browser reports a desktop viewport.
+    const syncMobileViewport = () => {
+      const isNarrowTouchDevice = window.screen.width <= 650 && navigator.maxTouchPoints > 0;
+      document.documentElement.toggleAttribute("data-mobile-device", isNarrowTouchDevice);
+      const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+      if (viewport) viewport.content = "width=device-width, initial-scale=1, viewport-fit=cover";
+    };
+    syncMobileViewport();
+    window.addEventListener("resize", syncMobileViewport);
+    window.addEventListener("orientationchange", syncMobileViewport);
     const registerWorker = () => {
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     };
@@ -28,7 +38,9 @@ export default function PwaRegister() {
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
-      window.removeEventListener("load", registerWorker); 
+      window.removeEventListener("load", registerWorker);
+      window.removeEventListener("resize", syncMobileViewport);
+      window.removeEventListener("orientationchange", syncMobileViewport); 
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
     };
