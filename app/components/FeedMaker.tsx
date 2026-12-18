@@ -23,9 +23,16 @@ export default function FeedMaker({ open, onClose, signedIn, onRequireAuth, onPu
     setLoading(true); setError("");
     try {
       const response = await fetch("/api/feed-maker/sources", { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to load public sources.");
-      setStories(data.stories || []);
+      const raw = await response.text();
+      let data: { error?: string; message?: string; stories?: Story[]; sources?: { hackerNews?: boolean; github?: boolean } };
+      try { data = JSON.parse(raw); } catch { throw new Error(`The source service returned an invalid response (HTTP ${response.status}). Please retry.`); }
+      if (!response.ok) throw new Error(data.error || data.message || `Public sources could not load (HTTP ${response.status}).`);
+      const nextStories = Array.isArray(data.stories) ? data.stories : [];
+      if (nextStories.length === 0) {
+        const available = [data.sources?.hackerNews && "Hacker News", data.sources?.github && "GitHub"].filter(Boolean);
+        throw new Error(available.length ? `Connected to ${available.join(" and ")}, but no stories were returned. Please refresh.` : data.message || "Hacker News and GitHub are temporarily unavailable. Please retry.");
+      }
+      setStories(nextStories);
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load sources."); }
     finally { setLoading(false); }
   }
