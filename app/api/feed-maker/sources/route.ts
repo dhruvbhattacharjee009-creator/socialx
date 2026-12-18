@@ -24,7 +24,8 @@ async function hackerNews(): Promise<Story[]> {
       const response = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, { next: { revalidate: 600 }, signal: AbortSignal.timeout(6000) });
       if (!response.ok) return null;
       const item = await response.json();
-      const safeUrl = safeHttpUrl(item?.url);\n      if (!item?.title || !safeUrl || item.dead || item.deleted) return null;
+      const safeUrl = safeHttpUrl(item?.url);
+      if (!item?.title || !safeUrl || item.dead || item.deleted) return null;
       return { id: `hn-${id}`, title: String(item.title).slice(0, 240), url: safeUrl, source: "Hacker News", description: `Community discussion with ${Number(item.descendants || 0)} comments and ${Number(item.score || 0)} points.`, publishedAt: item.time ? new Date(item.time * 1000).toISOString() : undefined, score: Number(item.score || 0), topic: "Technology" } satisfies Story;
     } catch { return null; }
   }));
