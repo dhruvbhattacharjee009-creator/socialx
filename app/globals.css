@@ -1367,3 +1367,29 @@ body{
 .sx-chat-wallpaper-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}.sx-chat-wallpaper-controls label{display:flex;align-items:center;gap:8px;font-size:10px;color:#c6d6e7}.sx-chat-wallpaper-controls select{max-width:190px;padding:7px;border:1px solid #3b4c62;border-radius:8px;background:#17243a;color:#fff;font-size:10px}.sx-chat-theme-notice{margin:8px 0 0;color:#9ee8d1;font-size:10px}.sx-chat-theme-foot{display:flex;align-items:center;gap:6px;margin-top:11px;color:#8299b2;font-size:9px}
 .sx-chat-themed-surface{position:relative;display:flex;flex:1;min-height:0;overflow:hidden;background-color:#101729;background-position:center;background-repeat:no-repeat}.sx-chat-themed-surface>.chat-stream{background:transparent!important;background-image:none!important}.sx-chat-themed-surface.focus-mode{background:#0b1321!important}
 @media(max-width:650px){.sx-chat-tools{padding:8px 9px}.sx-chat-tools-left{font-size:8px}.sx-chat-tools-actions{gap:5px}.sx-chat-tools-actions>button{padding:7px 8px}.sx-chat-quick-reactions{gap:2px}.sx-chat-quick-reactions button{padding:5px;font-size:12px}.sx-chat-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sx-chat-theme-panel{max-height:42vh}.sx-chat-wallpaper-row{align-items:flex-start}.sx-chat-wallpaper-controls{align-items:flex-start;flex-direction:column}}
+
+
+/* Android narrow-screen fallback when a browser reports a desktop layout viewport. */
+:root[data-mobile-device] .app-shell{display:block;min-height:100dvh}
+:root[data-mobile-device] .sidebar{display:none!important}
+:root[data-mobile-device] .main-column{border:0}
+:root[data-mobile-device] .right-column{display:none!important}
+:root[data-mobile-device] .topbar{height:62px;padding:0 16px;background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom:1px solid var(--line)}
+:root[data-mobile-device] .mobile-menu{display:grid}
+:root[data-mobile-device] .breadcrumb{margin-right:auto;margin-left:11px;font-size:8px}
+:root[data-mobile-device] .top-actions{gap:9px}
+:root[data-mobile-device] .search-box{width:36px;padding:0 9px}
+:root[data-mobile-device] .search-box input,:root[data-mobile-device] .search-box kbd{display:none}
+:root[data-mobile-device] .feed-wrap{padding:17px 13px calc(116px + env(safe-area-inset-bottom))}
+:root[data-mobile-device] .welcome-row{padding:19px 16px;min-height:142px;border-radius:21px}
+:root[data-mobile-device] .welcome-row h1{font-size:clamp(33px,9vw,43px);letter-spacing:-2px}
+:root[data-mobile-device] .welcome-sub{font-size:11px}
+:root[data-mobile-device] .mobile-bottom-nav{left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));height:70px;border-radius:20px}
+:root[data-mobile-device] .post-card{border-radius:18px;padding:15px}
+:root[data-mobile-device] .fm-backdrop{padding:0;place-items:end center}
+:root[data-mobile-device] .fm-shell{max-height:96dvh;border-radius:22px 22px 0 0}
+:root[data-mobile-device] .fm-workspace{grid-template-columns:1fr;padding:10px}
+:root[data-mobile-device] .fm-story-list{max-height:250px}
+:root[data-mobile-device] .fm-editor textarea{min-height:210px}
+:root[data-mobile-device] .fm-footer{flex-direction:column}
+:root[data-mobile-device] .fm-footer span:last-child{display:none}
