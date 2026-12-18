@@ -56,6 +56,10 @@ export async function GET() {
     stories,
     sources: { hackerNews: hn.status === "fulfilled", github: gh.status === "fulfilled" },
     updatedAt: new Date().toISOString(),
-    message: stories.length ? undefined : "Public sources are temporarily unavailable. Please retry shortly.",
-  }, { headers: { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=1800" } });
+    message: stories.length ? undefined : "Hacker News and GitHub are temporarily unavailable. Please retry shortly.",
+    errors: {
+      hackerNews: hn.status === "rejected" ? String(hn.reason?.message || "Source request failed") : undefined,
+      github: gh.status === "rejected" ? String(gh.reason?.message || "Source request failed") : undefined,
+    },
+  }, { status: stories.length ? 200 : 503, headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
 }
