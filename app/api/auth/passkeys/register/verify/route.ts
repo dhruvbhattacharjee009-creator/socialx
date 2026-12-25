@@ -11,6 +11,7 @@ export async function POST(request:Request){
   if(!challenge)return NextResponse.json({error:"Passkey setup expired. Start again."},{status:400});
   const current=await getSessionUser();
   if(challenge.user_id && current?.id!==challenge.user_id)return NextResponse.json({error:"Your session changed. Sign in and try again."},{status:401});
+  if(!challenge.user_id && current)return NextResponse.json({error:"Sign out before creating a separate SOCIALX account."},{status:409});
   const body=await request.json();
   const {origin,rpID}=passkeyOrigin(request);
   const verification=await verifyRegistrationResponse({response:body,expectedChallenge:challenge.challenge,expectedOrigin:origin,expectedRPID:rpID,requireUserVerification:true});
