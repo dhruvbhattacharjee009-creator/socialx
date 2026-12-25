@@ -1,0 +1,111 @@
+/* SOCIALX 4.0 interaction stability layer
+   Keep controls non-selectable while preserving copyable post/message content. */
+:root {
+  -webkit-tap-highlight-color: transparent;
+}
+.app-shell button,
+.app-shell nav,
+.app-shell label,
+.app-shell .icon-button,
+.app-shell .nav-link,
+.app-shell .post-actions,
+.app-shell .post-more,
+.app-shell .conversation-item,
+.app-shell .mobile-bottom-nav,
+.app-shell .sidebar,
+.app-shell .topbar,
+.app-shell .dm-chat-header,
+.app-shell .dm-list-heading,
+.app-shell .dm-chat-back,
+.app-shell .dm-nickname-edit,
+.app-shell .dm-new-button,
+.app-shell .settings-theme,
+.app-shell .filter-button,
+.app-shell .sx-chat-tools,
+.app-shell .sx-chat-theme-panel,
+.app-shell .sx-chat-theme-choice,
+.app-shell .sx-chat-wallpaper-row,
+.app-shell .sx-chat-wallpaper-controls {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.app-shell button *,
+.app-shell nav *,
+.app-shell .icon-button *,
+.app-shell .mobile-bottom-nav * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.app-shell input,
+.app-shell textarea,
+.app-shell [contenteditable="true"],
+.app-shell .post-copy,
+.app-shell .chat-bubble p,
+.app-shell .repost-preview p,
+.app-shell .saved-post-item p,
+.app-shell .profile-bio,
+.app-shell .pulse-description,
+.app-shell .welcome-sub,
+.app-shell .dm-chat-welcome span,
+.app-shell .explore-description,
+.app-shell .profile-bio,
+.app-shell .selectable-text {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+.app-shell img,
+.app-shell svg {
+  -webkit-user-drag: none;
+}
+.app-shell .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+.app-shell .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.app-shell .dm-chat-header {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  flex-shrink: 0;
+}
+.app-shell .dm-v3-compose {
+  position: sticky;
+  bottom: 0;
+  z-index: 24;
+  flex-shrink: 0;
+}
+.app-shell .mobile-bottom-nav {
+  position: fixed !important;
+  z-index: 80 !important;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  -webkit-user-select: none;
+  user-select: none;
+}
+.app-shell .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+@media (max-width: 650px) {
+  .app-shell .topbar {
+    z-index: 45;
+    padding-top: env(safe-area-inset-top);
+  }
+  .app-shell .dm-chat-header {
+    top: 0;
+  }
+  .app-shell .dm-v3-compose {
+    bottom: 0;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
