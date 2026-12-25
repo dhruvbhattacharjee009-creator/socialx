@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { verifyRegistrationResponse } from "@simplewebauthn/server";
 import { getSessionUser, createSession } from "@/lib/auth";
@@ -23,8 +22,8 @@ export async function POST(request:Request){
   const sql=neon(process.env.DATABASE_URL!);
   let user=current;
   if(!challenge.user_id){
-   if(!challenge.pending_user_name||!challenge.pending_user_email)return NextResponse.json({error:"Account setup data expired. Start again."},{status:400});
-   const inserted=await sql`INSERT INTO users(id,name,email,password_hash) VALUES(${challenge.pending_user_id ?? randomUUID()},${challenge.pending_user_name},${challenge.pending_user_email},NULL) ON CONFLICT(email) DO NOTHING RETURNING id,name,email`;
+   if(!challenge.pending_user_id||!challenge.pending_user_name||!challenge.pending_user_email)return NextResponse.json({error:"Account setup data expired. Start again."},{status:400});
+   const inserted=await sql`INSERT INTO users(id,name,email,password_hash) VALUES(${challenge.pending_user_id},${challenge.pending_user_name},${challenge.pending_user_email},NULL) ON CONFLICT(email) DO NOTHING RETURNING id,name,email`;
    if(!inserted.length)return NextResponse.json({error:"That email is already registered. Sign in to the existing account."},{status:409});
    user=inserted[0] as any;
   }
