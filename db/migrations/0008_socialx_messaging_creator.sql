@@ -11,6 +11,19 @@ ALTER TABLE messages ADD COLUMN IF NOT EXISTS media_duration_seconds integer;
 ALTER TABLE messages ADD COLUMN IF NOT EXISTS media_size_bytes bigint;
 ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_id uuid REFERENCES messages(id) ON DELETE SET NULL;
 ALTER TABLE messages ADD COLUMN IF NOT EXISTS pinned_at timestamptz;
+UPDATE conversation_members cm SET role='admin' FROM conversations c WHERE cm.conversation_id=c.id AND cm.user_id=c.created_by AND c.type='group' AND cm.role='member';
+CREATE TABLE IF NOT EXISTS post_media (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ post_id uuid NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+ media_url text NOT NULL,
+ media_type varchar(24) NOT NULL,
+ position integer NOT NULL DEFAULT 0,
+ alt_text varchar(300),
+ width integer,
+ height integer,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS post_media_post_position_idx ON post_media(post_id,position);
 CREATE INDEX IF NOT EXISTS messages_pinned_idx ON messages(conversation_id,pinned_at) WHERE pinned_at IS NOT NULL;
 CREATE TABLE IF NOT EXISTS conversation_invites (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
