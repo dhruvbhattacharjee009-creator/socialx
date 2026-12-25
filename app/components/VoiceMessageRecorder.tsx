@@ -1,0 +1,13 @@
+"use client";
+import {useRef,useState} from "react";
+import {Mic,Square,Send,Trash2,Play,Pause} from "lucide-react";
+type Props={onSend:(file:Blob,duration:number)=>Promise<void>;disabled?:boolean};
+export default function VoiceMessageRecorder({onSend,disabled}:Props){
+ const [recording,setRecording]=useState(false),[preview,setPreview]=useState<Blob|null>(null),[duration,setDuration]=useState(0),[busy,setBusy]=useState(false),[playing,setPlaying]=useState(false);
+ const recorder=useRef<MediaRecorder|null>(null),chunks=useRef<Blob[]>([]),started=useRef(0),timer=useRef<ReturnType<typeof setInterval>|null>(null),audio=useRef<HTMLAudioElement|null>(null);
+ async function start(){try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(x=>MediaRecorder.isTypeSupported(x));const r=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);chunks.current=[];r.ondataavailable=e=>{if(e.data.size)chunks.current.push(e.data)};r.onstop=()=>{const blob=new Blob(chunks.current,{type:r.mimeType||"audio/webm"});if(blob.size)setPreview(blob);stream.getTracks().forEach(t=>t.stop())};recorder.current=r;started.current=Date.now();setDuration(0);r.start(250);setRecording(true);timer.current=setInterval(()=>setDuration(Math.min(180,Math.floor((Date.now()-started.current)/1000))),250)}catch{alert("Microphone access is unavailable. Check browser permission and try again.")}}
+ function stop(){if(timer.current)clearInterval(timer.current);if(recorder.current?.state==="recording")recorder.current.stop();setRecording(false)}
+ async function send(){if(!preview)return;setBusy(true);try{await onSend(preview,duration);setPreview(null);setDuration(0)}finally{setBusy(false)}}
+ const url=preview?URL.createObjectURL(preview):"";
+ return <div className="sx-voice-control">{recording?<><span className="sx-rec-dot"/>Recording {duration}s<button type="button" onClick={stop}><Square size={16}/> Finish</button><button type="button" onClick={()=>{stop();setPreview(null)}}><Trash2 size={16}/> Cancel</button></>:preview?<><audio ref={audio} src={url} onEnded={()=>setPlaying(false)}/><button type="button" onClick={()=>{if(!audio.current)return;if(playing)audio.current.pause();else void audio.current.play();setPlaying(!playing)}}>{playing?<Pause size={16}/>:<Play size={16}/>} Preview · {duration}s</button><button type="button" disabled={busy} onClick={send}><Send size={16}/> Send</button><button type="button" onClick={()=>setPreview(null)}><Trash2 size={16}/></button></>:<button type="button" disabled={disabled} onClick={start}><Mic size={17}/> Voice</button>}</div>
+}
