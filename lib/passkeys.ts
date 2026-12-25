@@ -7,9 +7,12 @@ import type { AuthenticatorTransportFuture } from "@simplewebauthn/server";
 const CHALLENGE_COOKIE = "sx_passkey_challenge";
 const COOKIE_PATH = "/api/auth/passkeys";
 export function passkeyOrigin(request: Request) {
-  const configured = process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
-  const origin = configured || new URL(request.url).origin;
+  // Use the exact host serving the request. This keeps WebAuthn origin checks
+  // correct on both the Vercel preview URL and a configured production domain.
+  const requestOrigin = new URL(request.url).origin;
+  const configured = process.env.NEXT_PUBLIC_APP_URL;
+  const origin = configured ? new URL(configured).origin : requestOrigin;
+  if (origin !== requestOrigin) throw new Error("Open SOCIALX using its canonical website address before setting up a passkey.");
   const parsed = new URL(origin);
   if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") throw new Error("Passkeys require HTTPS.");
   return { origin: parsed.origin, rpID: parsed.hostname, rpName: "SOCIALX" };
