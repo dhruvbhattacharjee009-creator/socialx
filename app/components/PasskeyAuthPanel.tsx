@@ -37,7 +37,7 @@ export default function PasskeyAuthPanel({mode,name,email,onSuccess}:{mode:"regi
   finally{B(false);}
  }
  return <section style={{display:"grid",gap:10,marginTop:14}}>
-  <button type="button" onClick={passkey} disabled={busy||!email.trim()||(mode==="register"&&!name.trim())} style={{width:"100%",border:0,borderRadius:14,padding:"15px 16px",background:"#17171c",color:"#fff",fontWeight:800,display:"flex",alignItems:"center",justifyContent:"center",gap:10,cursor:"pointer",opacity:busy?0.65:1}}>
+  <button type="button" onClick={passkey} disabled={busy||(mode==="register"&&(!email.trim()||!name.trim()))} style={{width:"100%",border:0,borderRadius:14,padding:"15px 16px",background:"#17171c",color:"#fff",fontWeight:800,display:"flex",alignItems:"center",justifyContent:"center",gap:10,cursor:"pointer",opacity:busy?0.65:1}}>
    <Fingerprint size={20}/>{busy?"Verifying…":mode==="register"?"Create account with fingerprint":"Continue with fingerprint"}
   </button>
   <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:7,color:"var(--muted,#777)",fontSize:12}}><ShieldCheck size={14}/> Fingerprint or device screen-lock verification · no password for passkey sign-in</div>
