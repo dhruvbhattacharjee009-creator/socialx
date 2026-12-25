@@ -15,6 +15,7 @@ CREATE INDEX IF NOT EXISTS passkey_credentials_user_idx ON passkey_credentials(u
 CREATE TABLE IF NOT EXISTS passkey_challenges (
   id varchar(64) PRIMARY KEY,
   user_id text REFERENCES users(id) ON DELETE CASCADE,
+  pending_user_id text,
   pending_user_name varchar(80),
   pending_user_email text,
   purpose varchar(24) NOT NULL CHECK (purpose IN ('registration','authentication')),
