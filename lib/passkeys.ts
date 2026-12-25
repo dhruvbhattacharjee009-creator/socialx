@@ -8,7 +8,7 @@ const CHALLENGE_COOKIE = "sx_passkey_challenge";
 const COOKIE_PATH = "/api/auth/passkeys";
 export function passkeyOrigin(request: Request) {
   const configured = process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+    (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
   const origin = configured || new URL(request.url).origin;
   const parsed = new URL(origin);
   if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") throw new Error("Passkeys require HTTPS.");
@@ -40,7 +40,7 @@ export async function clearChallenge(id?: string) {
   const sql = neon(process.env.DATABASE_URL!);
   if (id) await sql`DELETE FROM passkey_challenges WHERE id=${id}`;
   const jar = await cookies();
-  jar.delete(CHALLENGE_COOKIE);
+  jar.set(CHALLENGE_COOKIE,"",{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:COOKIE_PATH,maxAge:0});
 }
 export async function registrationOptions(request: Request, user: {id:string;name:string;email:string}) {
   const {rpID,rpName}=passkeyOrigin(request);
