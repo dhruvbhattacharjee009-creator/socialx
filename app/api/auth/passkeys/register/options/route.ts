@@ -22,7 +22,7 @@ export async function POST(request:Request){
   const userId=randomUUID();
   const {rpID,rpName}=passkeyOrigin(request);
   const options=await generateRegistrationOptions({rpName,rpID,userID:Buffer.from(userId),userName:email,userDisplayName:name,attestationType:"none",authenticatorSelection:{residentKey:"required",userVerification:"required",authenticatorAttachment:"platform"}});
-  await saveChallenge({userId,name,email,purpose:"registration",challenge:options.challenge});
+  await saveChallenge({pendingUserId:userId,name,email,purpose:"registration",challenge:options.challenge});
   return NextResponse.json({options,mode:"new"});
  }catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Unable to start passkey setup."},{status:500})}
 }
