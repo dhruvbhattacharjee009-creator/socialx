@@ -13,6 +13,9 @@ const MIME_EXT: Record<string, string> = {
   "image/gif": "gif",
   "video/mp4": "mp4",
   "video/webm": "webm",
+  "audio/webm": "webm",
+  "audio/mp4": "m4a",
+  "audio/ogg": "ogg",
 };
 
 export async function POST(request: Request) {
@@ -28,10 +31,13 @@ export async function POST(request: Request) {
 
     if (!ext) return NextResponse.json({ error: "Choose JPG, PNG, WebP, GIF, MP4 or WebM media." }, { status: 400 });
     if (!Number.isFinite(size) || size <= 0) return NextResponse.json({ error: "The selected file is empty." }, { status: 400 });
-    if (!["avatar", "cover", "moment", "post"].includes(purpose)) return NextResponse.json({ error: "Invalid upload purpose." }, { status: 400 });
+    if (!["avatar", "cover", "moment", "post", "voice"].includes(purpose)) return NextResponse.json({ error: "Invalid upload purpose." }, { status: 400 });
     const isVideo = contentType.startsWith("video/");
+    const isAudio = contentType.startsWith("audio/");
+    if (purpose === "voice" && !isAudio) return NextResponse.json({ error: "Voice messages must be audio." }, { status: 400 });
+    if (purpose !== "voice" && isAudio) return NextResponse.json({ error: "Audio files are only accepted as voice messages." }, { status: 400 });
     if (!["moment", "post"].includes(purpose) && isVideo) return NextResponse.json({ error: "Profile photos and covers must be images." }, { status: 400 });
-    const maxBytes = (purpose === "moment" || purpose === "post") && isVideo ? 25 * 1024 * 1024 : purpose === "cover" ? 10 * 1024 * 1024 : purpose === "moment" || purpose === "post" ? 25 * 1024 * 1024 : 8 * 1024 * 1024;
+    const maxBytes = purpose === "voice" ? 8 * 1024 * 1024 : (purpose === "moment" || purpose === "post") && isVideo ? 25 * 1024 * 1024 : purpose === "cover" ? 10 * 1024 * 1024 : purpose === "moment" || purpose === "post" ? 25 * 1024 * 1024 : 8 * 1024 * 1024;
     if (size > maxBytes) return NextResponse.json({ error: "File is too large for this upload." }, { status: 413 });
 
     const bucket = process.env.SOCIALX_MEDIA_BUCKET;
@@ -42,7 +48,7 @@ export async function POST(request: Request) {
     if (!bucket || !endpoint || !region || !accessKeyId || !secretAccessKey)
       return NextResponse.json({ error: "Media storage is not configured yet." }, { status: 503 });
 
-    const folder = purpose === "moment" ? "moments" : purpose === "post" ? "posts" : purpose === "avatar" ? "avatars" : "covers";
+    const folder = purpose === "voice" ? "voice" : purpose === "moment" ? "moments" : purpose === "post" ? "posts" : purpose === "avatar" ? "avatars" : "covers";
     const key = `${folder}/${user.id}/${randomUUID()}.${ext}`;
     const s3 = new S3Client({
       region,
