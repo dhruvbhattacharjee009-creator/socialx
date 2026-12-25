@@ -42,6 +42,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const duration = Number(body.durationSeconds);
     if (messageType === "text" && (!content || content.length > 4000)) return NextResponse.json({ error: "Messages must be 1–4,000 characters." }, { status: 400 });
     if (messageType === "voice" && (!mediaUrl || !mediaType?.startsWith("audio/") || !Number.isFinite(duration) || duration < 1 || duration > 180)) return NextResponse.json({ error: "Voice message details are invalid." }, { status: 400 });
+    if (messageType === "voice") { const endpoint=process.env.AWS_ENDPOINT_URL_S3?.replace(/\\/$/, ""); const bucket=process.env.SOCIALX_MEDIA_BUCKET; const prefix=endpoint&&bucket?`${endpoint}/${bucket}/voice/${user.id}/`:null; if (!prefix || !mediaUrl!.startsWith(prefix)) return NextResponse.json({ error: "Voice media must be uploaded to your SOCIALX voice folder." }, { status: 400 }); }
     const sql = neon(process.env.DATABASE_URL!);
     const membership = await sql`SELECT 1 FROM conversation_members WHERE conversation_id=${id}::uuid AND user_id=${user.id} LIMIT 1`;
     if (!membership.length) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
