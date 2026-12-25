@@ -16,9 +16,9 @@ export async function POST(request:Request){
   const {origin,rpID}=passkeyOrigin(request);
   const verification=await verifyRegistrationResponse({response:body,expectedChallenge:challenge.challenge,expectedOrigin:origin,expectedRPID:rpID,requireUserVerification:true});
   if(!verification.verified||!verification.registrationInfo)return NextResponse.json({error:"Your device could not verify this passkey."},{status:400});
-  const info=verification.registrationInfo as any;
-  const credentialId=Buffer.from(info.credentialID).toString("base64url");
-  const publicKey=Buffer.from(info.credentialPublicKey).toString("base64url");
+  const info=verification.registrationInfo;
+  const credentialId=info.credential.id;
+  const publicKey=Buffer.from(info.credential.publicKey).toString("base64url");
   const transports=Array.isArray(body.response?.transports)?body.response.transports:[];
   const sql=neon(process.env.DATABASE_URL!);
   let user=current;
@@ -30,7 +30,7 @@ export async function POST(request:Request){
   }
   if(!user)return NextResponse.json({error:"Unable to resolve your SOCIALX account."},{status:400});
   await sql`INSERT INTO passkey_credentials(user_id,credential_id,public_key,counter,transports,device_type,backed_up)
-   VALUES(${user.id},${credentialId},${publicKey},${info.counter},${transports},${info.credentialDeviceType??"unknown"},${Boolean(info.credentialBackedUp)})`;
+   VALUES(${user.id},${credentialId},${publicKey},${info.credential.counter},${transports.length?transports:info.credential.transports??[]},${info.credentialDeviceType??"unknown"},${Boolean(info.credentialBackedUp)})`;
   await clearChallenge(challenge.id);
   if(!current)await createSession(user.id);
   return NextResponse.json({verified:true,user:{id:user.id,name:user.name,email:user.email}});
