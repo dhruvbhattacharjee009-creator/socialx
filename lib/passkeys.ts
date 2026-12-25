@@ -15,14 +15,14 @@ export function passkeyOrigin(request: Request) {
   return { origin: parsed.origin, rpID: parsed.hostname, rpName: "SOCIALX" };
 }
 export async function saveChallenge(input: {
-  userId?: string | null; name?: string | null; email?: string | null;
+  userId?: string | null; pendingUserId?: string | null; name?: string | null; email?: string | null;
   purpose: "registration" | "authentication"; challenge: string;
 }) {
   const id = randomBytes(32).toString("base64url");
   const sql = neon(process.env.DATABASE_URL!);
   await sql`DELETE FROM passkey_challenges WHERE expires_at < now()`;
-  await sql`INSERT INTO passkey_challenges(id,user_id,pending_user_name,pending_user_email,purpose,challenge,expires_at)
-    VALUES(${id},${input.userId ?? null},${input.name ?? null},${input.email ?? null},${input.purpose},${input.challenge},now()+interval '5 minutes')`;
+  await sql`INSERT INTO passkey_challenges(id,user_id,pending_user_id,pending_user_name,pending_user_email,purpose,challenge,expires_at)
+    VALUES(${id},${input.userId ?? null},${input.pendingUserId ?? null},${input.name ?? null},${input.email ?? null},${input.purpose},${input.challenge},now()+interval '5 minutes')`;
   const jar = await cookies();
   jar.set(CHALLENGE_COOKIE,id,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:COOKIE_PATH,maxAge:300});
   return id;
@@ -32,9 +32,9 @@ export async function readChallenge(purpose: "registration" | "authentication") 
   const id = jar.get(CHALLENGE_COOKIE)?.value;
   if (!id) return null;
   const sql = neon(process.env.DATABASE_URL!);
-  const rows = await sql`SELECT id,user_id,pending_user_name,pending_user_email,purpose,challenge
+  const rows = await sql`SELECT id,user_id,pending_user_id,pending_user_name,pending_user_email,purpose,challenge
     FROM passkey_challenges WHERE id=${id} AND purpose=${purpose} AND expires_at>now() LIMIT 1`;
-  return rows[0] as {id:string;user_id:string|null;pending_user_name:string|null;pending_user_email:string|null;purpose:string;challenge:string}|undefined ?? null;
+  return rows[0] as {id:string;user_id:string|null;pending_user_id:string|null;pending_user_name:string|null;pending_user_email:string|null;purpose:string;challenge:string}|undefined ?? null;
 }
 export async function clearChallenge(id?: string) {
   const sql = neon(process.env.DATABASE_URL!);
