@@ -59,7 +59,7 @@ export default function PwaRegister() {
     window.addEventListener("appinstalled", onInstalled);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.removeEventListener("load", () => void registerWorker());
+      window.removeEventListener("load", registerWorker);
       window.removeEventListener("resize", syncMobileViewport);
       window.removeEventListener("orientationchange", syncMobileViewport);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
