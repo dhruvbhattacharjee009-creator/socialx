@@ -6,7 +6,10 @@ export async function GET(request: Request) {
   try {
     const sql = neon(process.env.DATABASE_URL!);
     const user = await getSessionUser();
-    const feedMode = new URL(request.url).searchParams.get("feed") === "following" ? "following" : "discover";
+    const params = new URL(request.url).searchParams;
+    const feedMode = params.get("feed") === "following" ? "following" : "discover";
+    const requestedOffset = Number.parseInt(params.get("offset") || "0", 10);
+    const offset = Number.isFinite(requestedOffset) ? Math.min(10000, Math.max(0, requestedOffset)) : 0;
     const rows = await sql`
       WITH feed_items AS (
         SELECT p.id AS post_id, p.created_at AS feed_created_at, NULL::text AS reposted_by, NULL::text AS reposted_by_name, NULL::text AS repost_note, ('post:' || p.id::text) AS feed_item_id
@@ -30,9 +33,9 @@ export async function GET(request: Request) {
         NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=${user?.id??null} AND b.blocked_id=p.author_id) OR (b.blocker_id=p.author_id AND b.blocked_id=${user?.id??null}))
         AND (fi.reposted_by IS NULL OR NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=${user?.id??null} AND b.blocked_id=fi.reposted_by) OR (b.blocker_id=fi.reposted_by AND b.blocked_id=${user?.id??null}))
       ))
-      ORDER BY fi.feed_created_at DESC LIMIT 60
+      ORDER BY fi.feed_created_at DESC LIMIT 60 OFFSET ${offset}
     `;
-    return NextResponse.json({posts:rows});
+    return NextResponse.json({posts:rows,hasMore:rows.length===60,offset});
   } catch { return NextResponse.json({error:"Unable to load the feed."},{status:500}); }
 }
 export async function POST(request: Request) {
