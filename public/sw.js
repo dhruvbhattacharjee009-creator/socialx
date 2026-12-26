@@ -36,10 +36,6 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-        if (response.ok && url.pathname === "/") {
-          const cache = await caches.open(CACHE_NAME);
-          cache.put(OFFLINE_URL, response.clone()).catch(() => undefined);
-        }
         return response;
       } catch {
         const cache = await caches.open(CACHE_NAME);
