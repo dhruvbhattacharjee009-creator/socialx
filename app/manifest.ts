@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#090910",
     categories: ["social", "education", "productivity"],
     icons: [
-      { src: "/icons/socialx.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }
+      { src: "/icons/socialx.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }
     ]
   };
 }
