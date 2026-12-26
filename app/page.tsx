@@ -12,6 +12,7 @@ import VoiceMessageRecorder from "./components/VoiceMessageRecorder";
 import VoiceMessagePlayer from "./components/VoiceMessagePlayer";
 import PasskeyAuthPanel from "./components/PasskeyAuthPanel";
 import "./socialx-41.css";
+import "./socialx-42.css";
 type User={id:string;name:string;email:string}; type Post={feed_item_id?:string;id:string;author_name:string;handle:string;headline:string;content:string;media_url:string|null;media_type:string|null;created_at:string;likes:number;comments:number;liked:boolean;repost_count?:number;saved?:boolean;reposted?:boolean;reposted_by?:string|null;reposted_by_name?:string|null;repost_note?:string|null}; type Comment={id:string;post_id:string;parent_id:string|null;content:string;created_at:string;author_name:string;handle:string}; type Profile={username:string;headline:string|null;bio:string|null;college:string|null;course:string|null;graduation_year:string|null;avatar_url:string|null;cover_url:string|null;website_url:string|null;is_discoverable:boolean}; type Member={id:string;name:string;username:string;headline:string|null;college:string|null;avatar_url?:string|null;followers:number;is_following:boolean}; type Project={id:string;title:string;summary:string;category:string;status:string;looking_for:string|null;owner_name:string;owner_handle:string;is_owner:boolean;update_count:number};
 export default function HomePage(){
  const [feedMakerOpen, FeedMakerOpen] = useState(false);
