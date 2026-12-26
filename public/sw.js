@@ -1,20 +1,26 @@
-const CACHE_NAME = "socialx-shell-v1";
+const CACHE_PREFIX = "socialx-shell-";
+const CACHE_NAME = CACHE_PREFIX + "v2";
 const OFFLINE_URL = "/offline";
+const SHELL_ASSETS = [OFFLINE_URL, "/icons/socialx.svg"];
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll([OFFLINE_URL, "/icons/socialx.svg"]))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(SHELL_ASSETS.map(asset => cache.add(asset).catch(() => undefined)));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-    )).then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", event => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("fetch", event => {
@@ -23,28 +29,31 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache authenticated APIs, messages, profiles or private user data.
+  // Authenticated APIs and user-generated/private data are network-only.
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(async () => {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        return response;
+      } catch {
         const cache = await caches.open(CACHE_NAME);
-        return (await cache.match(OFFLINE_URL)) || Response.error();
-      })
-    );
+        return (await cache.match(OFFLINE_URL)) || (await cache.match("/offline")) || Response.error();
+      }
+    })());
     return;
   }
 
+  // Next's build assets are content-hashed, so cache-first is safe for them.
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
-    event.respondWith(
-      caches.match(request).then(cached => cached || fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      }))
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok) cache.put(request, response.clone()).catch(() => undefined);
+      return response;
+    })());
   }
 });
